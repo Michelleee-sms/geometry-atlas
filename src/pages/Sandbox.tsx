@@ -3,31 +3,23 @@ import GeoGebraApplet from '../components/GeoGebraApplet';
 import { Segmented, VizPanel } from '../components/controls';
 import type { GGBApi } from '../lib/ggb';
 
-type Scene = 'blank' | 'knot' | 'mobius' | 'saddle';
+type Scene = 'blank' | 'saddle' | 'cone';
 
 const SCENES: { id: Scene; label: string }[] = [
   { id: 'blank', label: 'Blank 3D' },
-  { id: 'knot', label: 'Trefoil knot' },
-  { id: 'mobius', label: 'Möbius strip' },
   { id: 'saddle', label: 'Saddle' },
+  { id: 'cone', label: 'Cone' },
 ];
 
 const SETUPS: Record<Scene, (api: GGBApi) => void> = {
   blank: () => {},
-  knot: (api) => {
-    api.evalCommand('k: Curve((2 + cos(3t)) cos(2t), (2 + cos(3t)) sin(2t), sin(3t), t, 0, 2*pi)');
-    api.setColor('k', 59, 78, 216);
-    api.setLineThickness('k', 9);
-  },
-  mobius: (api) => {
-    api.evalCommand(
-      'm: Surface((3 + v cos(u/2)) cos(u), (3 + v cos(u/2)) sin(u), v sin(u/2), u, 0, 2*pi, v, -0.9, 0.9)',
-    );
-    api.setColor('m', 96, 126, 210);
-  },
   saddle: (api) => {
     api.evalCommand('s: z = x^2 - y^2');
     api.setColor('s', 96, 126, 210);
+  },
+  cone: (api) => {
+    api.evalCommand('c: x^2 + y^2 = z^2');
+    api.setColor('c', 96, 126, 210);
   },
 };
 

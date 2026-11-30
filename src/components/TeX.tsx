@@ -7,7 +7,7 @@ export default function TeX({ children, block = false }: { children: string; blo
     strict: false,
   });
   if (block) {
-    return <div className="my-3 overflow-x-auto text-ink" dangerouslySetInnerHTML={{ __html: html }} />;
+    return <span className="my-3 block overflow-x-auto text-ink" dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return <span dangerouslySetInnerHTML={{ __html: html }} />;
 }

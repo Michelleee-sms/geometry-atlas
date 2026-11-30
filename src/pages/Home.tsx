@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { lessons, tracks } from '../data/tracks';
-import KnotHero from '../components/KnotHero';
+import ConeHero from '../components/ConeHero';
 
 export default function Home() {
   return (
@@ -16,9 +16,9 @@ export default function Home() {
             <span className="italic text-accent">made visible.</span>
           </h1>
           <p className="mt-6 max-w-xl text-[15px] leading-7 text-soft">
-            Ten hands-on scenes across seven geometries. Tilt the plane that slices a cone, drag a
-            hyperbolic triangle until its angles collapse, add points on an elliptic curve with a
-            straightedge — and let a trefoil knot rotate while you read why it can't be untied.
+            Four hands-on scenes across two geometries. Explore the six families of quadric
+            surfaces, tilt the plane that slices a cone, drag four points to see the cross-ratio
+            survive projection — and orbit Boy's surface, an image of the projective plane.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -35,12 +35,12 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        <KnotHero />
+        <ConeHero />
       </section>
 
       <section className="pb-16">
         <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-soft">
-          The seven tracks
+          The two tracks
         </h2>
         {tracks.map((track) => {
           const trackLessons = lessons.filter((l) => l.track === track.id);

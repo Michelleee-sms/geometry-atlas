@@ -21,6 +21,13 @@ export default function ProjectivePlane() {
 
   const build = (scene: THREE.Scene) => {
     const geometry = new ParametricGeometry(boy, 160, 160);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const fit = 5.2 / Math.max(size.x, size.y, size.z);
+    geometry.translate(-center.x, -center.y, -center.z);
+    geometry.scale(fit, fit, fit);
     if (style === 'solid') {
       const mesh = new THREE.Mesh(
         geometry,
@@ -69,7 +76,7 @@ export default function ProjectivePlane() {
             </div>
           }
         >
-          <ThreeScene key={style} build={build} height={480} cameraPosition={[3.2, 1.8, 4.2]} />
+          <ThreeScene key={style} build={build} height={480} cameraPosition={[4.4, 2.6, 5.6]} />
         </VizPanel>
       }
       theory={
@@ -102,7 +109,7 @@ export default function ProjectivePlane() {
       prompts={[
         'Rotate slowly until three sheets appear to meet at one point — the unique triple point. It cannot be removed by any small deformation.',
         'Switch to wireframe and look "through" the surface. The three-fold symmetry is the symmetry of the projective plane itself, not an accident of the picture.',
-        'Compare with the Klein bottle in the topology track: both are non-orientable and self-intersect in ℝ³, but χ = 1 here versus χ = 0 there.',
+        'Compare with a sphere: both are closed surfaces, but only the sphere is orientable — RP² forces self-intersection in ℝ³ while the sphere embeds cleanly.',
         'The sphere identifies antipodal pairs to give RP². Where in this picture can you see a Möbius band hiding?',
       ]}
     />
