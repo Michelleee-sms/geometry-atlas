@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf8f4;
+  --color-card: #ffffff;
+  --color-ink: #1b2430;
+  --color-soft: #5c6672;
+  --color-accent: #3b4ed8;
+  --color-rust: #c4622d;
+  --color-line: #e5e1d8;
+  --color-deep: #10151f;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+::selection {
+  background: #3b4ed826;
+}
+
+.theory p {
+  @apply text-[15px] leading-7 text-soft mb-4;
+}
+
+.theory strong {
+  @apply text-ink font-medium;
+}
+
+.theory h3 {
+  @apply font-mono text-[11px] uppercase tracking-[0.18em] text-ink mt-6 mb-3;
+}
+
+.theory ul {
+  @apply list-disc pl-5 text-[15px] leading-7 text-soft mb-4;
+}
+
+.atlas-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+  outline: none;
+  cursor: pointer;
+}
+
+.atlas-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgb(16 21 31 / 0.3);
+}
+
+.atlas-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgb(16 21 31 / 0.3);
+}
+
+.katex {
+  font-size: 1.02em;
+}
