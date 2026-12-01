@@ -314,7 +314,7 @@ export default function CrossRatio() {
             When <TeX>{'(A,B;C,D) = -1'}</TeX>, the four points form a <strong>harmonic
             range</strong>: C and D divide AB internally and externally in the same ratio. Send D
             to infinity and the cross-ratio degenerates to the simple ratio{' '}
-            <TeX>{'AC/BC'}</TeX> — the affine invariant from the previous track. Parallel projection
+            <TeX>{'AC/BC'}</TeX> — the familiar affine invariant. Parallel projection
             is just projection from an infinitely distant S.
           </p>
         </>

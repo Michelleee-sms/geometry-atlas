@@ -16,9 +16,9 @@ export default function Home() {
             <span className="italic text-accent">made visible.</span>
           </h1>
           <p className="mt-6 max-w-xl text-[15px] leading-7 text-soft">
-            Four hands-on scenes across two geometries. Explore the six families of quadric
-            surfaces, tilt the plane that slices a cone, drag four points to see the cross-ratio
-            survive projection — and orbit Boy's surface, an image of the projective plane.
+            Seven hands-on lessons across two geometries. Slice cones and quadrics, rotate axes
+            to diagonalize a conic, send parallel lines to a common point at infinity, test the
+            cross-ratio — and see why one projective conic has three familiar affine forms.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

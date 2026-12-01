@@ -114,7 +114,7 @@ export default function Quadrics() {
     <LessonLayout
       trackId="analytic"
       title="Quadric surfaces"
-      tagline="Every second-order surface in three variables is one of these shapes, up to affine motion. Change the semi-axes, slice the surface with a horizontal plane, and watch conic sections appear."
+      tagline="Explore six standard quadric surfaces through equations, parameters and plane sections. Change the semi-axes, slice with a horizontal plane, and watch conics appear."
       viz={
         <VizPanel
           controls={
@@ -168,6 +168,20 @@ export default function Quadrics() {
           <p>
             Paraboloids have no constant term in z: the elliptic one is a bowl, the hyperbolic one a{' '}
             <strong>saddle</strong> — the simplest surface with negative Gaussian curvature.
+          </p>
+          <h3>Two descriptions, one surface</h3>
+          <p>
+            An <strong>implicit equation</strong> tests whether a point belongs to a surface; a{' '}
+            <strong>parametrization</strong> generates points from two parameters. For example,{' '}
+            <TeX>{'(a\\sin\\theta\\cos\\phi,b\\sin\\theta\\sin\\phi,c\\cos\\theta)'}</TeX> traces an
+            ellipsoid, while its displayed equation describes the same solution set. Always check the
+            parameter domain: restricting <TeX>{'0\\leq s<1'}</TeX> can change a full cone into one
+            truncated piece.
+          </p>
+          <p>
+            Quadratic zero sets also include cylinders, pairs of planes, lines, points and the empty
+            set. These are not rendering failures; they are the <strong>degenerate quadrics</strong>,
+            obtained when eigenvalues or the reduced constant change sign or vanish.
           </p>
           <h3>Why slice?</h3>
           <p>

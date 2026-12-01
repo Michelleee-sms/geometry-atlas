@@ -88,10 +88,10 @@ export function Toggle({
   );
 }
 
-export function Stat({ label, value, tone = 'ink' }: { label: string; value: ReactNode; tone?: 'ink' | 'accent' | 'rust' }) {
+export function Stat({ label, value, tone = 'ink', testId }: { label: string; value: ReactNode; tone?: 'ink' | 'accent' | 'rust'; testId?: string }) {
   const color = tone === 'accent' ? 'text-accent' : tone === 'rust' ? 'text-rust' : 'text-ink';
   return (
-    <div className="min-w-0 rounded-lg border border-line bg-paper px-3 py-2">
+    <div data-testid={testId} className="min-w-0 rounded-lg border border-line bg-paper px-3 py-2">
       <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-soft">{label}</div>
       <div className={`mt-0.5 truncate font-mono text-sm ${color}`}>{value}</div>
     </div>

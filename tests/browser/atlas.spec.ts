@@ -1,0 +1,100 @@
+import { expect, test } from '@playwright/test';
+
+const lessons = [
+  ['quadrics', 'Quadric surfaces'],
+  ['conics-cone', 'Conics from a cone'],
+  ['diagonalize-conic', 'Diagonalize a conic'],
+  ['homogeneous-coordinates', 'Homogeneous coordinates'],
+  ['cross-ratio', 'The cross-ratio'],
+  ['projective-conic', 'One conic, three affine views'],
+  ['projective-plane', 'The projective plane'],
+] as const;
+
+for (const [route, title] of lessons) {
+  test(`${title} renders on a fresh load`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    await page.goto(`/#/lesson/${route}`);
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(page.getByText('Try this', { exact: true })).toBeVisible();
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+}
+
+test('home lists all seven lessons and supports client-side navigation', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/');
+  await expect(page.getByText('Seven hands-on lessons across two geometries.')).toBeVisible();
+  for (const [, title] of lessons) {
+    await expect(page.getByRole('link', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeVisible();
+  }
+  await page.getByRole('link', { name: /Diagonalize a conic Rotate axes/ }).click();
+  await expect(page).toHaveURL(/diagonalize-conic/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Diagonalize a conic' })).toBeVisible();
+  await page.getByRole('link', { name: '← All tracks' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Abstract geometry,');
+  expect(pageErrors).toEqual([]);
+});
+
+test('diagonalize button eliminates the cross term', async ({ page }) => {
+  await page.goto('/#/lesson/diagonalize-conic');
+  await expect(page.getByTestId('rotated-xy')).toContainText('1.600');
+  await page.getByRole('button', { name: 'Diagonalize', exact: true }).click();
+  await expect(page.getByTestId('rotated-xy')).toContainText('0.000');
+});
+
+test('parallel vertical lines share [0:1:0] and P is draggable', async ({ page }) => {
+  await page.goto('/#/lesson/homogeneous-coordinates');
+  const angle = page.locator('input[type="range"]').first();
+  await angle.focus();
+  await angle.press('End');
+  await expect(page.getByTestId('infinity-point')).toContainText('[0.00 : 1.00 : 0]');
+  const canvas = page.locator('canvas');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Canvas has no bounding box');
+  const scale = Math.min(box.width / 11, (box.height - 88) / 7);
+  const x = box.x + box.width / 2 + 1.4 * scale;
+  const y = box.y + (box.height - 88) / 2 - scale;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 65, y + 35, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByTestId('same-point')).not.toContainText('[1.40 : 1.00 : 1]');
+});
+
+test('changing infinity switches the affine conic type', async ({ page }) => {
+  await page.goto('/#/lesson/projective-conic');
+  await expect(page.getByTestId('affine-type')).toContainText('ellipse');
+  await page.getByRole('button', { name: 'Tangent → parabola' }).click();
+  await expect(page.getByTestId('affine-type')).toContainText('parabola');
+  await page.getByRole('button', { name: 'Two intersections → hyperbola' }).click();
+  await expect(page.getByTestId('affine-type')).toContainText('hyperbola');
+});
+
+test('harmonic preset has cross-ratio minus one', async ({ page }) => {
+  await page.goto('/#/lesson/cross-ratio');
+  await page.getByRole('button', { name: 'Harmonic preset' }).click();
+  await expect(page.getByText('-1.000000', { exact: true }).first()).toBeVisible();
+});
+
+test('documentation screenshots @screenshots', async ({ page }) => {
+  const shots = [
+    ['/', 'home'],
+    ['/#/lesson/diagonalize-conic', 'diagonalize-conic'],
+    ['/#/lesson/homogeneous-coordinates', 'homogeneous-coordinates'],
+    ['/#/lesson/projective-conic', 'projective-conic'],
+  ] as const;
+  for (const [route, name] of shots) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: true });
+  }
+});
