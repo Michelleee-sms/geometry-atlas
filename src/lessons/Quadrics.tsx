@@ -59,28 +59,46 @@ const FAMILY_INDEX: Record<Family, number> = {
   cone: 6,
 };
 
+const RULING_NAMES = [
+  ...Array.from({ length: 16 }, (_, i) => `hr${i}`),
+  ...Array.from({ length: 14 }, (_, i) => `sr${i}`),
+];
+
 export default function Quadrics() {
   const apiRef = useRef<GGBApi | null>(null);
   const [family, setFamily] = useState<Family>('ellipsoid');
   const [dims, setDims] = useState({ a: 1.5, b: 1, c: 1.2 });
   const [section, setSection] = useState(false);
   const [h, setH] = useState(0.5);
+  const [rulings, setRulings] = useState(false);
   const sectionRef = useRef(false);
+  const rulingsRef = useRef(false);
+  const familyRef = useRef(family);
+  const dimsRef = useRef(dims);
+  const hRef = useRef(h);
   sectionRef.current = section;
+  rulingsRef.current = rulings;
+  familyRef.current = family;
+  dimsRef.current = dims;
+  hRef.current = h;
 
-  const applyVisibility = (api: GGBApi, fam: Family, showSection: boolean) => {
+  const applyVisibility = (api: GGBApi, fam: Family, showSection: boolean, showRulings: boolean) => {
     for (let i = 1; i <= 6; i++) {
       api.setVisible(`q${i}`, FAMILY_INDEX[fam] === i);
       api.setVisible(`sec${i}`, FAMILY_INDEX[fam] === i && showSection);
     }
     api.setVisible('plane', showSection);
+    for (const name of RULING_NAMES) {
+      const matchesFamily = (fam === 'hyper1' && name.startsWith('hr')) || (fam === 'saddle' && name.startsWith('sr'));
+      api.setVisible(name, showRulings && matchesFamily);
+    }
   };
 
   const setup = (api: GGBApi) => {
-    api.evalCommand('a = 1.5');
-    api.evalCommand('b = 1');
-    api.evalCommand('c = 1.2');
-    api.evalCommand('h = 0.5');
+    api.evalCommand(`a = ${dimsRef.current.a}`);
+    api.evalCommand(`b = ${dimsRef.current.b}`);
+    api.evalCommand(`c = ${dimsRef.current.c}`);
+    api.evalCommand(`h = ${hRef.current}`);
     api.evalCommand('plane: z = h');
     api.setColor('plane', 120, 128, 140);
     FAMILIES.forEach((f, i) => {
@@ -90,12 +108,32 @@ export default function Quadrics() {
       api.setColor(`sec${i + 1}`, 196, 98, 45);
       api.setLineThickness(`sec${i + 1}`, 7);
     });
-    applyVisibility(api, 'ellipsoid', false);
+    for (let sign = 0; sign < 2; sign++) {
+      const direction = sign === 0 ? 1 : -1;
+      for (let i = 0; i < 8; i++) {
+        const theta = i * Math.PI / 4;
+        const cos = Math.cos(theta);
+        const sin = Math.sin(theta);
+        const name = `hr${sign * 8 + i}`;
+        api.evalCommand(`${name} = Curve(a*(${cos} + (${-direction * sin})*t), b*(${sin} + (${direction * cos})*t), c*t, t, -1.35, 1.35)`);
+        api.setColor(name, sign === 0 ? 59 : 196, sign === 0 ? 78 : 98, sign === 0 ? 216 : 45);
+        api.setLineThickness(name, 4);
+      }
+      const offsets = [-1.5, -1, -0.5, 0, 0.5, 1, 1.5];
+      offsets.forEach((k, i) => {
+        const name = `sr${sign * 7 + i}`;
+        const y = sign === 0 ? `t-(${k})` : `(${k})-t`;
+        api.evalCommand(`${name} = Curve(a*t, b*(${y}), (${k})*(2*t-(${k})), t, -1.4, 1.4)`);
+        api.setColor(name, sign === 0 ? 59 : 196, sign === 0 ? 78 : 98, sign === 0 ? 216 : 45);
+        api.setLineThickness(name, 4);
+      });
+    }
+    applyVisibility(api, familyRef.current, sectionRef.current, rulingsRef.current);
   };
 
   const changeFamily = (fam: Family) => {
     setFamily(fam);
-    if (apiRef.current) applyVisibility(apiRef.current, fam, sectionRef.current);
+    if (apiRef.current) applyVisibility(apiRef.current, fam, sectionRef.current, rulingsRef.current);
   };
 
   const changeDim = (key: 'a' | 'b' | 'c', value: number) => {
@@ -105,10 +143,16 @@ export default function Quadrics() {
 
   const changeSection = (show: boolean) => {
     setSection(show);
-    if (apiRef.current) applyVisibility(apiRef.current, family, show);
+    if (apiRef.current) applyVisibility(apiRef.current, family, show, rulingsRef.current);
+  };
+
+  const changeRulings = (show: boolean) => {
+    setRulings(show);
+    if (apiRef.current) applyVisibility(apiRef.current, family, sectionRef.current, show);
   };
 
   const current = FAMILIES.find((f) => f.id === family)!;
+  const isRuled = family === 'hyper1' || family === 'saddle';
 
   return (
     <LessonLayout
@@ -132,9 +176,15 @@ export default function Quadrics() {
               <div className="flex flex-wrap items-end gap-4">
                 <Toggle label="Cross-section z = h" checked={section} onChange={changeSection} />
                 {section && <Slider label="h" value={h} min={-2.5} max={2.5} step={0.05} onChange={(v) => { setH(v); apiRef.current?.setValue('h', v); }} format={(v) => v.toFixed(2)} />}
+                {isRuled && <Toggle label="Show both ruling families" checked={rulings} onChange={changeRulings} />}
               </div>
               <div className="border-t border-line pt-3 text-sm">
                 <TeX>{current.tex(dims.a, dims.b, dims.c)}</TeX>
+                {isRuled && rulings && (
+                  <p data-testid="ruling-note" className="mt-2 font-mono text-[11px] leading-5 text-soft">
+                    Blue and rust: two straight-line families, entirely contained in the curved surface.
+                  </p>
+                )}
               </div>
             </div>
           }
@@ -169,6 +219,20 @@ export default function Quadrics() {
             Paraboloids have no constant term in z: the elliptic one is a bowl, the hyperbolic one a{' '}
             <strong>saddle</strong> — the simplest surface with negative Gaussian curvature.
           </p>
+          <h3>Straight lines on curved surfaces</h3>
+          <p>
+            Select <strong>Hyperboloid I</strong> or <strong>Hyperbolic paraboloid</strong>, then show
+            both ruling families. For the hyperboloid, direct substitution of{' '}
+            <TeX>{'r_\\pm(t,\\theta)=(a(\\cos\\theta\\mp t\\sin\\theta),b(\\sin\\theta\\pm t\\cos\\theta),ct)'}</TeX>{' '}
+            gives <TeX>{'x^2/a^2+y^2/b^2-z^2/c^2=1+t^2-t^2=1'}</TeX>. Thus every point of every drawn
+            segment lies on the surface, even though the surface is curved.
+          </p>
+          <p>
+            The saddle is even more transparent: <TeX>{'z=(x/a-y/b)(x/a+y/b)'}</TeX>. Setting either
+            linear factor equal to a constant makes the remaining equation linear too, so each fixed
+            constant describes a straight line. These surfaces are <strong>doubly ruled</strong>: two
+            different families pass through every point.
+          </p>
           <h3>Two descriptions, one surface</h3>
           <p>
             An <strong>implicit equation</strong> tests whether a point belongs to a surface; a{' '}
@@ -194,7 +258,7 @@ export default function Quadrics() {
       prompts={[
         'On Hyperboloid I, shrink c toward 0.4, then switch to the Cone: the surface tightens onto its asymptotic cone. Now try Hyperboloid II — where did the middle go?',
         'Show the cross-section on the ellipsoid and slide h toward c. The ellipse collapses to a point: you have found a vertex.',
-        'Slice the hyperbolic paraboloid at h = 0. The section is two crossing lines — a saddle contains straight lines through every point.',
+        'Select Hyperboloid I and show both ruling families. Rotate the surface until the blue and rust segments look curved, then find a view where each is visibly straight. Repeat on the hyperbolic paraboloid.',
         'Make a = b on the elliptic paraboloid. Sections become circles: it is now a surface of revolution.',
       ]}
     />

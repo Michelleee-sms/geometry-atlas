@@ -2,9 +2,10 @@ import { useState } from 'react';
 import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import LessonLayout from '../components/LessonLayout';
+import ProjectivePlaneModel, { type ConstructionStep } from '../components/ProjectivePlaneModel';
 import ThreeScene from '../components/ThreeScene';
 import TeX from '../components/TeX';
-import { Segmented, Stat, VizPanel } from '../components/controls';
+import { Segmented, Slider, Stat, VizPanel } from '../components/controls';
 
 function boy(u: number, v: number, target: THREE.Vector3) {
   const U = u * Math.PI;
@@ -18,6 +19,18 @@ function boy(u: number, v: number, target: THREE.Vector3) {
 
 export default function ProjectivePlane() {
   const [style, setStyle] = useState<'solid' | 'wireframe'>('solid');
+  const [mode, setMode] = useState<'immerse' | 'construct'>('immerse');
+  const [step, setStep] = useState<ConstructionStep>('sphere');
+  const [angle, setAngle] = useState(38);
+  const [t, setT] = useState(0.45);
+
+  const quotientRule = step === 'sphere' ? 'x ∼ −x' : step === 'disk' ? 'u ∼ −u on ∂D²' : '(0,t) ∼ (π,−t)';
+  const infinityRule = step === 'sphere' ? 'Equator → ℓ∞' : step === 'disk' ? '∂D² → ℓ∞' : 't = 0 → ℓ∞';
+  const constructionNote = step === 'sphere'
+    ? 'Move x: −x stays opposite. Together they represent one line through the origin.'
+    : step === 'disk'
+      ? 'The interior needs no gluing. Only opposite boundary points remain to be identified.'
+      : 'Move t: the marked edge points have opposite heights, so the strip is glued with a half-twist.';
 
   const build = (scene: THREE.Scene) => {
     const geometry = new ParametricGeometry(boy, 160, 160);
@@ -52,31 +65,73 @@ export default function ProjectivePlane() {
     <LessonLayout
       trackId="projective"
       title="The projective plane"
-      tagline="RP² — the plane with a line at infinity — is a closed, non-orientable surface. It cannot be embedded in 3-space without self-intersection. Boy's surface is the next best thing: an immersion you can rotate, with one famous triple point."
+      tagline="Build RP² from a sphere, a disk and a Möbius band, then orbit Boy's surface. The construction explains the line at infinity and non-orientability; the immersion shows why the whole surface must cross itself in 3-space."
       viz={
         <VizPanel
           controls={
             <div className="space-y-4">
               <Segmented
                 options={[
-                  { value: 'solid', label: 'Solid surface' },
-                  { value: 'wireframe', label: 'Wireframe' },
+                  { value: 'immerse', label: "Boy's surface" },
+                  { value: 'construct', label: 'Build RP²' },
                 ]}
-                value={style}
-                onChange={setStyle}
+                value={mode}
+                onChange={setMode}
               />
-              <div className="grid grid-cols-3 gap-3">
-                <Stat label="Surface" value="RP² · Boy 1901" />
-                <Stat label="Orientable" value="No" tone="rust" />
-                <Stat label="Euler char. χ" value="1" tone="accent" />
-              </div>
-              <p className="font-mono text-[11px] leading-5 text-soft">
-                Drag to orbit · scroll to zoom. Apéry's parametrization of Boy's surface.
-              </p>
+              {mode === 'immerse' ? (
+                <>
+                  <Segmented
+                    options={[
+                      { value: 'solid', label: 'Solid surface' },
+                      { value: 'wireframe', label: 'Wireframe' },
+                    ]}
+                    value={style}
+                    onChange={setStyle}
+                  />
+                  <div className="grid grid-cols-3 gap-3">
+                    <Stat label="Surface" value="RP² · Boy 1901" />
+                    <Stat label="Orientable" value="No" tone="rust" />
+                    <Stat label="Euler char. χ" value="1" tone="accent" />
+                  </div>
+                  <p className="font-mono text-[11px] leading-5 text-soft">
+                    Drag to orbit · scroll to zoom. Apéry's parametrization of Boy's surface.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Segmented
+                    options={[
+                      { value: 'sphere', label: '1 · Sphere' },
+                      { value: 'disk', label: '2 · Disk' },
+                      { value: 'mobius', label: '3 · Möbius band' },
+                    ]}
+                    value={step}
+                    onChange={setStep}
+                  />
+                  <div className="flex flex-wrap gap-4">
+                    {step === 'mobius' ? (
+                      <Slider label="Strip coordinate t" value={t} min={-1} max={1} step={0.05} onChange={setT} format={(v) => v.toFixed(2)} />
+                    ) : (
+                      <Slider label="Direction θ" value={angle} min={0} max={180} step={1} onChange={setAngle} format={(v) => `${v.toFixed(0)}°`} />
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Stat testId="quotient-rule" label="Identification" value={quotientRule} tone="rust" />
+                    <Stat label="Line at infinity" value={infinityRule} tone="accent" />
+                  </div>
+                  <p data-testid="construction-note" className="font-mono text-[11px] leading-5 text-soft">
+                    {constructionNote}
+                  </p>
+                </>
+              )}
             </div>
           }
         >
-          <ThreeScene key={style} build={build} height={480} cameraPosition={[4.4, 2.6, 5.6]} />
+          {mode === 'immerse' ? (
+            <ThreeScene key={style} build={build} height={480} cameraPosition={[4.4, 2.6, 5.6]} />
+          ) : (
+            <ProjectivePlaneModel step={step} angle={angle} t={t} />
+          )}
         </VizPanel>
       }
       theory={
@@ -87,6 +142,30 @@ export default function ProjectivePlane() {
             or the Euclidean plane completed by one <strong>line at infinity</strong> whose points
             are directions. Parallel lines in the plane meet there, which is exactly what makes
             perspective drawings and the cross-ratio work.
+          </p>
+          <h3>From a sphere to a disk</h3>
+          <p>
+            Every line through the origin meets <TeX>{'S^2'}</TeX> in an antipodal pair, so{' '}
+            <TeX>{'\\mathbb{RP}^2=S^2/(x\\sim-x)'}</TeX>. Choose representatives in the upper hemisphere
+            <TeX>{'x_3\\geq0'}</TeX>. When <TeX>{'x_3>0'}</TeX>, the representative is unique and gives
+            the affine point <TeX>{'[x_1/x_3:x_2/x_3:1]'}</TeX>. On the equator <TeX>{'x_3=0'}</TeX>, we
+            must still identify <TeX>{'x'}</TeX> with <TeX>{'-x'}</TeX>. Projecting the hemisphere
+            vertically gives a disk: its interior is the affine plane, and its glued boundary is ℓ∞.
+          </p>
+          <h3>Where the Möbius band appears</h3>
+          <p>
+            Remove the interior of the unit disk from the affine plane. An exterior point can be written
+            <TeX>{'[\\lambda\\cos\\theta:\\lambda\\sin\\theta:1]'}</TeX> with{' '}
+            <TeX>{'|\\lambda|\\geq1'}</TeX>. Put <TeX>{'t=1/\\lambda'}</TeX>. As{' '}
+            <TeX>{'t\\to0'}</TeX>, both opposite rays approach the direction{' '}
+            <TeX>{'[\\cos\\theta:\\sin\\theta:0]'}</TeX>. The exterior plus ℓ∞ becomes the rectangle{' '}
+            <TeX>{'[0,\\pi]\\times[-1,1]'}</TeX>, with vertical edges glued by{' '}
+            <TeX>{'(0,t)\\sim(\\pi,-t)'}</TeX> — a <strong>Möbius band</strong>.
+          </p>
+          <p>
+            Its middle line <TeX>{'t=0'}</TeX> is ℓ∞, and its two horizontal edges together form the
+            original unit circle. Glue the disk <TeX>{'D^2'}</TeX> back along that circle:{' '}
+            <strong>Möbius band + disk = RP²</strong>. This is the <strong>crosscap</strong> construction.
           </p>
           <h3>Why the self-intersection?</h3>
           <p>
@@ -107,10 +186,10 @@ export default function ProjectivePlane() {
         </>
       }
       prompts={[
-        'Rotate slowly until three sheets appear to meet at one point — the unique triple point. It cannot be removed by any small deformation.',
-        'Switch to wireframe and look "through" the surface. The three-fold symmetry is the symmetry of the projective plane itself, not an accident of the picture.',
-        'Compare with a sphere: both are closed surfaces, but only the sphere is orientable — RP² forces self-intersection in ℝ³ while the sphere embeds cleanly.',
-        'The sphere identifies antipodal pairs to give RP². Where in this picture can you see a Möbius band hiding?',
+        'Open Build RP² and move x on the sphere. Why do x and −x describe the same projective point? In the disk view, which points still need gluing?',
+        'In the Möbius-band view, move t from positive to negative. Follow the two marked edge points and explain the reversed arrows using (0,t) ∼ (π,−t).',
+        'Return to Boy’s surface and rotate slowly until three sheets appear to meet at one point — the unique triple point. It cannot be removed by any small deformation.',
+        'Switch to wireframe and look through the surface. The self-intersections come from immersing a non-orientable crosscap in ℝ³, not from a rendering error.',
       ]}
     />
   );

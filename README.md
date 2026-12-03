@@ -17,13 +17,13 @@ Geometry Atlas addresses that gap with small, focused scenes. The intended user 
 
 | Track | Lesson | Interaction and verified output |
 | --- | --- | --- |
-| Analytic geometry | Quadric surfaces | Select six standard families, change semi-axes, and show horizontal sections in GeoGebra 3D. |
+| Analytic geometry | Quadric surfaces | Select six standard families, change semi-axes, show horizontal sections, and display both ruling families on the one-sheet hyperboloid and hyperbolic paraboloid in GeoGebra 3D. |
 | Analytic geometry | Conics from a cone | Change a slicing plane and observe ellipse/parabola/hyperbola transitions. |
 | Analytic geometry | Diagonalize a conic | Change `a, b, c`, rotate axes, and eliminate the cross term using the eigenvector angle. |
 | Projective geometry | Homogeneous coordinates | Drag a point, rescale its representative, and move the common infinite point of parallel lines. |
 | Projective geometry | The cross-ratio | Drag four points and a projection center; compare cross-ratios before and after projection. |
 | Projective geometry | One conic, three affine views | Choose the line at infinity and obtain an ellipse, tangent parabola, or two-branched hyperbola from one projective conic. |
-| Projective geometry | The projective plane | Orbit a normalized WebGL rendering of Boy's surface and inspect its self-intersection. |
+| Projective geometry | The projective plane | Build RP² through interactive sphere, disk and Möbius-band models, then orbit a normalized WebGL rendering of Boy's surface and inspect its self-intersection. |
 
 A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone preset.
 
@@ -65,6 +65,10 @@ so the UI exposes *why* the angle works instead of displaying only a final answe
 
 before and after central or parallel projection.
 
+**Ruled quadrics.** The one-sheet hyperboloid uses `r±(t,θ) = (a(cosθ ∓ t sinθ), b(sinθ ± t cosθ), ct)`. Direct substitution gives `x²/a² + y²/b² - z²/c² = 1+t²-t² = 1`. For the saddle, `z = (x/a-y/b)(x/a+y/b)` gives two linear equations whenever either factor is fixed. GeoGebra draws finite segments of both families, with visibility synchronized to the selected surface and its current parameters.
+
+**Constructing the projective plane.** The interactive model follows `RP² = S²/(x∼−x)`. Choosing the upper hemisphere leaves only antipodal identifications on its equator; vertical projection produces a disk whose glued boundary is the line at infinity. Exterior affine points `[λcosθ:λsinθ:1]`, with `t=1/λ`, give a rectangle whose edge identification `(0,t)∼(π,−t)` is a Möbius band. Gluing a disk to its boundary produces the crosscap model of RP².
+
 ### Complexity and trade-offs
 
 - Diagonalization, coefficient rotation, homogeneous normalization and 3D cross products use **O(1) time and O(1) extra space** per parameter update.
@@ -104,6 +108,8 @@ The static site is written to `dist/`. The live deployment uses the repository's
 1. Open **Diagonalize a conic** and press **Diagonalize**. The initial equation `2x² + 1.6xy + y² = 1` becomes diagonal and the `xy` readout is `0.000`.
 2. Open **Homogeneous coordinates**, rotate the pair to `90°`, and verify the common infinite point `[0 : 1 : 0]`. Change only line separation; the point remains fixed.
 3. Open **One conic, three affine views** and select all three buttons. The left conic stays fixed while the right chart and affine type change.
+4. In **Quadric surfaces**, select **Hyperboloid I** and **Show both ruling families**. Blue and rust straight segments lie on the curved surface; repeat on **Hyperbolic paraboloid**.
+5. In **The projective plane**, select **Build RP²** and step through **Sphere**, **Disk**, and **Möbius band**. Change the sliders to follow antipodal pairs and reversed edge identifications.
 
 ## 4. Tests and verified results
 
@@ -122,7 +128,7 @@ npx playwright install chromium   # first test run only
 npm run test:e2e
 ```
 
-**Actual result:** **12 browser tests passed**. They fresh-load all seven lessons, list and navigate all routes, exercise diagonalization, drag the homogeneous point, test vertical parallels, switch affine conic views, and verify the harmonic cross-ratio preset. Tests also fail on uncaught browser exceptions.
+**Actual result:** **14 browser tests passed**. They fresh-load all seven lessons, list and navigate all routes, exercise diagonalization, drag the homogeneous point, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Tests also fail on uncaught browser exceptions.
 
 ### Screenshots
 
@@ -144,8 +150,8 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 | --- | --- |
 | TypeScript and Vite production build | Passed |
 | Unit tests | 19/19 passed |
-| Chromium interaction/navigation tests | 12/12 passed |
-| Screenshot review of home and three new lessons | Passed after clipping the affine chart correctly |
+| Chromium interaction/navigation tests | 14/14 passed |
+| Screenshot review of home, enriched lessons, ruled quadrics and RP² construction | Passed after correcting chart clipping, label placement and narrow-screen captions |
 | Uncaught exceptions in fresh-load route tests | None |
 
 ## 5. Project structure
@@ -167,7 +173,7 @@ docs/
 
 ## 6. Limitations and future work
 
-- GeoGebra 3D lessons need an external service; the four new/updated Canvas and WebGL scenes are self-contained. A future offline 3D renderer could remove that dependency.
+- GeoGebra 3D lessons need an external service; the custom Canvas and WebGL scenes are self-contained. A future offline 3D renderer could remove that dependency.
 - Curves are sampled for display, so extreme parameters can be clipped by the finite viewport. The symbolic readout remains valid even when a branch leaves the view.
 - The schematic line-at-infinity panel represents directions and identifies its opposite ends; it is not a metric embedding of projective space.
 - Boy's surface is an immersion of `RP²`, not an embedding; self-intersection is intentional.
@@ -178,7 +184,7 @@ docs/
 
 ### Course and external resources
 
-- Ye Fan, *Geometry I* lecture notes supplied by the project author: **Surfaces and Equations, Lectures 5–9**; **Coordinate Transformations, Lectures 10–13**; **Projective Geometry, Lectures 18–21**. The notes reference Chengye You's *Analytic Geometry*. They informed the selection and mathematical presentation of diagonalization, quadrics, homogeneous coordinates, cross-ratio and projective conics. The PDFs are not redistributed in this repository.
+- Ye Fan, *Geometry I* lecture notes supplied by the project author: **Surfaces and Equations, Lectures 5–9**; **Coordinate Transformations, Lectures 10–13**; **Projective Geometry, Lectures 18–21**. The notes reference Chengye You's *Analytic Geometry*. They informed the selection and mathematical presentation of diagonalization, ruled quadrics, homogeneous coordinates, cross-ratio, projective conics and the sphere/disk/Möbius-band models of RP². The PDFs are not redistributed in this repository.
 - GeoGebra (`deployggb.js`) provides external 3D applets; its non-commercial terms apply.
 - Three.js provides WebGL rendering and OrbitControls; Boy's surface uses Apéry's parametrization.
 - KaTeX renders mathematical notation. React, React Router, Vite and Tailwind CSS provide the application framework and styling.

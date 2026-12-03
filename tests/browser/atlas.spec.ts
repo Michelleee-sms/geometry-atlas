@@ -83,6 +83,34 @@ test('harmonic preset has cross-ratio minus one', async ({ page }) => {
   await expect(page.getByText('-1.000000', { exact: true }).first()).toBeVisible();
 });
 
+test('ruled quadrics expose both straight-line families', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/#/lesson/quadrics');
+  await page.getByRole('button', { name: 'Hyperboloid I', exact: true }).click();
+  await page.getByRole('button', { name: 'Show both ruling families', exact: true }).click();
+  await expect(page.getByTestId('ruling-note')).toContainText('two straight-line families');
+  await page.getByRole('button', { name: 'Hyperbolic paraboloid', exact: true }).click();
+  await expect(page.getByTestId('ruling-note')).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('projective plane construction identifies antipodes and twists the strip', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/#/lesson/projective-plane');
+  await page.getByRole('button', { name: 'Build RP²', exact: true }).click();
+  await expect(page.getByTestId('quotient-rule')).toContainText('x ∼ −x');
+  await page.getByRole('button', { name: '2 · Disk', exact: true }).click();
+  await expect(page.getByTestId('quotient-rule')).toContainText('u ∼ −u');
+  await page.getByRole('button', { name: '3 · Möbius band', exact: true }).click();
+  await expect(page.getByTestId('quotient-rule')).toContainText('(0,t) ∼ (π,−t)');
+  await page.locator('input[type="range"]').focus();
+  await page.locator('input[type="range"]').press('End');
+  await expect(page.getByTestId('construction-note')).toContainText('half-twist');
+  expect(pageErrors).toEqual([]);
+});
+
 test('documentation screenshots @screenshots', async ({ page }) => {
   const shots = [
     ['/', 'home'],

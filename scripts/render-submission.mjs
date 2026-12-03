@@ -14,9 +14,9 @@ try {
   await page.setContent(`<!doctype html>
     <html><head><meta charset="utf-8"><style>
       @page { size: A4; margin: 16mm; }
-      body { max-width: 180mm; margin: 0 auto; color: #1b2430; font: 10.5pt/1.55 Arial, sans-serif; }
+      body { max-width: 180mm; margin: 0 auto; color: #1b2430; font: 10pt/1.5 Arial, "Microsoft YaHei", sans-serif; }
       h1 { font-size: 24pt; line-height: 1.2; margin: 0 0 18pt; }
-      h2 { font-size: 16pt; margin: 22pt 0 8pt; break-after: avoid; }
+      h2 { font-size: 16pt; margin: 18pt 0 8pt; break-after: avoid; }
       h3 { font-size: 12pt; margin: 16pt 0 6pt; break-after: avoid; }
       p, li { orphans: 3; widows: 3; }
       blockquote { margin: 14pt 0; padding: 8pt 12pt; border-left: 3px solid #c4622d; background: #f6f4ef; }

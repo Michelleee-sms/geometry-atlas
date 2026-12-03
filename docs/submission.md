@@ -1,121 +1,127 @@
-# Geometry Atlas — Course Project Submission
+# Geometry Atlas——课程项目提交文档
 
-**Name:** [Add your name]  
-**Department:** [Add your department]  
-**Project:** Geometry Atlas — Interactive Analytic and Projective Geometry  
-**Repository:** https://github.com/Michelleee-sms/geometry-atlas  
-**Live demo:** https://michelleee-sms.github.io/geometry-atlas/  
-**Review version:** Git tag `v1.0.0` on `main`  
-**Verification date:** 2026-12-01
+**姓名：** [请填写姓名]  
+**院系：** [请填写院系]  
+**项目名称：** Geometry Atlas——交互式解析几何与射影几何  
+**代码仓库：** https://github.com/Michelleee-sms/geometry-atlas  
+**在线演示：** https://michelleee-sms.github.io/geometry-atlas/  
+**评审版本：** `main` 分支的 Git 标签 `v1.0.0`  
+**验证日期：** 2026-12-01
 
-> Before Canvas submission, replace the two personal-information fields above. This Markdown file is the original document for the accompanying PDF.
+> 提交至 Canvas 前，请替换上方两项个人信息。本 Markdown 文件是随附 PDF 的原始文档。
 
-## 1. Background and completed functionality
+## 1. 项目背景与已完成功能
 
-Geometry Atlas is designed for college mathematics majors who can manipulate matrices and equations but have not yet developed visual intuition for quadrics and projective coordinates. Static textbook diagrams cannot show continuous parameter changes, and a general-purpose CAS often hides the mathematical meaning of a transformation.
+Geometry Atlas 面向能够进行矩阵与方程运算、但尚未形成二次曲面和射影坐标直观理解的数学专业大学生。静态教材插图无法展示参数连续变化的过程，而通用计算机代数系统又往往隐藏变换背后的数学含义。
 
-The completed site contains seven lessons across two tracks:
+已完成的网站包含两个方向、共七节课程：
 
-- **Analytic geometry:** six standard quadrics with live plane sections; conics obtained by slicing a double cone; and a rotating-axes laboratory that diagonalizes a central conic.
-- **Projective geometry:** homogeneous coordinates and parallel lines meeting at infinity; an interactive cross-ratio perspectivity; one projective conic viewed as ellipse, parabola or hyperbola; and Boy's surface as an immersion of the projective plane.
-- A GeoGebra 3D sandbox supports free equations and presets.
+- **解析几何：** 六类标准二次曲面及实时平面截线；单叶双曲面与双曲抛物面的两族直纹线；通过平面切割双圆锥得到圆锥曲线；通过旋转坐标轴对有心圆锥曲线进行对角化。
+- **射影几何：** 齐次坐标与平行线相交于无穷远；交互式交比透视投影；将同一条射影圆锥曲线分别看作椭圆、抛物线或双曲线；通过球面、圆盘和莫比乌斯带直观构造射影平面；以 Boy 曲面展示射影平面的浸入。
+- GeoGebra 3D 沙盒支持自由输入方程和使用预设。
 
-Each lesson provides an input-to-output workflow, mathematical explanation and guided experiments. The site is publicly accessible and also runs locally.
+每节课程均提供从输入到输出的完整流程、数学解释和引导实验。网站既可公开访问，也可在本地运行。
 
-![Geometry Atlas home and seven-lesson registry](screenshots/home.png)
+![Geometry Atlas 主页与七节课程目录](screenshots/home.png)
 
-## 2. Course knowledge and key implementation
+## 2. 课程知识与关键实现
 
-### 2.1 Orthogonal diagonalization
+### 2.1 正交对角化
 
-The lesson stores `ax² + 2bxy + cy² = 1` as `{a,b,c}`, equivalent to a symmetric matrix `A`. It computes
+本课程将 `ax² + 2bxy + cy² = 1` 存储为 `{a,b,c}`，其二次项等价于对称矩阵 `A`。程序计算：
 
 ```text
 λ₁,₂ = ((a+c) ± hypot(a-c, 2b)) / 2
 θ = atan2(2b, a-c) / 2
 ```
 
-An orthogonal coordinate change gives `QᵀAQ = diag(λ₁,λ₂)`. The cross-term coefficient is displayed independently as `B(θ) = (c-a)sin(2θ) + 2b cos(2θ)`, allowing the user to verify why the selected angle works. Eigenvalue signs classify ellipses, hyperbolas, parallel lines and empty real sets; positive eigenvalues also give ellipse semi-axes `1/√λᵢ`.
+正交坐标变换给出 `QᵀAQ = diag(λ₁,λ₂)`。界面另行显示交叉项系数 `B(θ) = (c-a)sin(2θ) + 2b cos(2θ)`，使用户能够验证所选角度为何有效。特征值的符号可判别椭圆、双曲线、平行线和空实点集；正特征值还可给出椭圆半轴 `1/√λᵢ`。
 
-![Rotating axes and diagonalizing a conic](screenshots/diagonalize-conic.png)
+![旋转坐标轴并对圆锥曲线对角化](screenshots/diagonalize-conic.png)
 
-### 2.2 Homogeneous coordinates and projective lines
+### 2.2 齐次坐标与射影直线
 
-Points and lines are represented by three-tuples defined up to nonzero scale. The intersection of two distinct projective lines is the cross product of their coefficient vectors. Consequently, parallel affine lines intersect in a point with third coordinate zero rather than requiring a separate Euclidean rule. Direction is stored with sine and cosine, so vertical parallels are handled without slope division.
+点和直线均由可相差非零比例的三元组表示。两条不同射影直线的交点由其系数向量的叉积得到。因此，仿射平行线相交于第三个坐标为零的点，无需另设欧氏几何规则。方向使用正弦和余弦存储，所以竖直平行线也能处理，不需要进行斜率除法。
 
-![Homogeneous coordinates and the line at infinity](screenshots/homogeneous-coordinates.png)
+![齐次坐标与无穷远直线](screenshots/homogeneous-coordinates.png)
 
-### 2.3 One conic with three affine views
+### 2.3 同一圆锥曲线的三种仿射视图
 
-The fixed projective conic is `Y² = XZ`. Explicit coordinate changes send one of `X+Y+Z=0`, `X=0`, or `X-Z=0` to infinity. In the new charts, substitution yields respectively:
+固定的射影圆锥曲线为 `Y² = XZ`。通过显式坐标变换，将 `X+Y+Z=0`、`X=0` 或 `X-Z=0` 中的一条设为无穷远直线。在新的仿射坐标图中，代入后分别得到：
 
 ```text
-u² + uv + v² = u     ellipse (no real intersection with infinity)
-u = v²               parabola (one double, tangent intersection)
-u² - v² = u          hyperbola (two real intersections)
+u² + uv + v² = u     椭圆（与无穷远直线无实交点）
+u = v²               抛物线（一个二重切交点）
+u² - v² = u          双曲线（两个实交点）
 ```
 
-The left panel remains unchanged while the right panel shows the new affine equation. This demonstrates that affine conic type depends on the choice of infinity.
+左侧面板保持不变，右侧面板显示新的仿射方程。这说明圆锥曲线的仿射类型取决于无穷远直线的选择。
 
-![One projective conic and its affine ellipse view](screenshots/projective-conic.png)
+![一条射影圆锥曲线及其仿射椭圆视图](screenshots/projective-conic.png)
 
-### 2.4 Data structures, complexity and engineering trade-offs
+### 2.4 直纹面与射影平面的直观构造
 
-The mathematical core is separated from the interface in `src/lib`. Three coefficients represent a symmetric 2×2 conic matrix, and immutable three-tuples represent homogeneous objects. Lesson definitions form a typed, lazily loaded registry.
+单叶双曲面的两族直线采用参数式 `r±(t,θ)=(a(cosθ∓t sinθ),b(sinθ±t cosθ),ct)`。代入可得 `x²/a²+y²/b²-z²/c²=1+t²-t²=1`，因此蓝色与锈色线段确实位于曲面上。双曲抛物面利用 `z=(x/a-y/b)(x/a+y/b)`：固定其中一个一次因式后，另一个方程也是一次的，从而得到两族直线。
 
-Diagonalization, rotation and cross products require **O(1) time and O(1) extra space** per update. Canvas sampling takes **O(N) time and O(N) temporary storage** for `N` displayed points; `N` is fixed by each scene. GeoGebra and Three.js perform their own mesh rendering. Custom Canvas was chosen for the new 2D scenes because it is offline-capable, makes every formula inspectable and permits direct unit testing; GeoGebra remains useful for general 3D input and orbit controls.
+射影平面课程增加了三步交互模型。首先用 `RP²=S²/(x∼−x)` 识别球面对径点；再选取上半球并投影成圆盘，此时只有边界仍需粘合，边界对应无穷远直线。最后，将仿射单位圆外的点写为 `[λcosθ:λsinθ:1]`，令 `t=1/λ`，并用 `(0,t)∼(π,−t)` 粘合矩形竖边，得到莫比乌斯带。中线 `t=0` 是无穷远直线；沿单位圆粘回圆盘 `D²`，即得“莫比乌斯带 + 圆盘 = RP²”的交叉帽构造。
 
-## 3. Installation, reproduction and examples
+### 2.5 数据结构、复杂度与工程取舍
 
-Requirements: Node.js 24.x, npm and a modern browser. GeoGebra lessons require network access to `geogebra.org`; the new Canvas lessons are self-contained.
+数学核心与界面分离，位于 `src/lib`。三个系数表示一个对称的 2×2 圆锥曲线矩阵，不可变三元组表示齐次对象。课程定义组成一个具有类型约束、支持懒加载的注册表。
+
+每次更新时，对角化、旋转和叉积均需要 **O(1) 时间和 O(1) 额外空间**。Canvas 对 `N` 个显示点进行采样，需要 **O(N) 时间和 O(N) 临时存储**；每个场景的 `N` 固定。GeoGebra 和 Three.js 分别负责自身的网格渲染。新增二维场景选择自定义 Canvas，因为它可以离线运行、使所有公式均可直接检查，并便于进行单元测试；GeoGebra 仍适合通用三维输入和轨道旋转控制。
+
+## 3. 安装、复现与示例
+
+环境要求：Node.js 24.x、npm 和现代浏览器。GeoGebra 课程需要连接 `geogebra.org`；新增 Canvas 课程可独立运行。
 
 ```bash
 npm install
-npm run dev                 # normally http://localhost:5173
-npm run build               # production output in dist/
+npm run dev                 # 通常为 http://localhost:5173
+npm run build               # 生产文件输出至 dist/
 npx playwright install chromium
-npm test                    # mathematical unit tests
-npm run test:e2e            # real Chromium navigation and interactions
-npm run screenshots         # regenerate documentation images
+npm test                    # 数学单元测试
+npm run test:e2e            # 真实 Chromium 导航与交互测试
+npm run screenshots         # 重新生成文档截图
 ```
 
-Minimal checks:
+最小验证示例：
 
-1. In **Diagonalize a conic**, press **Diagonalize**. The initial `xy` readout changes from `1.600` to `0.000`.
-2. In **Homogeneous coordinates**, set direction to `90°`. The common infinite point is `[0 : 1 : 0]`; changing separation leaves it fixed.
-3. In **One conic, three affine views**, select all three buttons and verify that only the chosen infinity and affine chart change.
+1. 在 **Diagonalize a conic** 中点击 **Diagonalize**，初始 `xy` 读数会从 `1.600` 变为 `0.000`。
+2. 在 **Homogeneous coordinates** 中将方向设为 `90°`，共同无穷远点为 `[0 : 1 : 0]`；改变两线间距时，该点保持不动。
+3. 在 **One conic, three affine views** 中依次选择三个按钮，验证只有所选无穷远直线和仿射坐标图发生变化。
+4. 在 **Quadric surfaces** 中选择 **Hyperboloid I** 和 **Show both ruling families**，观察曲面上的两族直线；再切换至 **Hyperbolic paraboloid** 重复验证。
+5. 在 **The projective plane** 中选择 **Build RP²**，依次切换 **Sphere**、**Disk** 和 **Möbius band**，拖动滑块观察对径点与反向边界粘合。
 
-## 4. Verification and actual results
+## 4. 验证与实际结果
 
-| Verification | Actual result on 2026-12-01 |
+| 验证项目 | 2026-12-01 的实际结果 |
 | --- | --- |
-| TypeScript and Vite production build | Passed |
-| Vitest mathematical tests | **19/19 passed** in 2 files |
-| Playwright Chromium tests | **12/12 passed** |
-| Fresh loads | All seven lesson routes rendered without uncaught exceptions |
-| Interactions | Diagonalization, point dragging, vertical parallels, conic-view switching and harmonic preset passed |
-| Visual review | Home and three new scenes captured in Chromium and inspected |
+| TypeScript 与 Vite 生产构建 | 通过 |
+| Vitest 数学测试 | 2 个文件中 **19/19 通过** |
+| Playwright Chromium 测试 | **14/14 通过** |
+| 直接加载 | 七个课程路由均成功渲染，无未捕获异常 |
+| 交互 | 对角化、点拖动、竖直平行线、圆锥曲线视图切换、调和预设、两种二次曲面的直纹线及射影平面三步构造均通过 |
+| 视觉检查 | 主页、三个新增场景、直纹面和射影平面构造均在 Chromium 中截图并逐一检查；窄屏无横向溢出 |
 
-Unit cases include the matrix `[[3,1],[1,3]]` with eigenvalues `4,2`, trace/determinant preservation, zero and negative eigenvalues, homogeneous scaling, vertical parallels and all affine conic types. Browser tests include both fresh-load and client-side navigation. The screenshots in this document are generated from the same application, not mockups.
+单元测试包括矩阵 `[[3,1],[1,3]]` 及其特征值 `4,2`、迹与行列式保持、零特征值与负特征值、齐次缩放、竖直平行线以及全部仿射圆锥曲线类型。浏览器测试同时覆盖直接加载和客户端导航。本文截图均由同一应用实际生成，并非界面模型图。
 
-One test initially compared algebraically equivalent cross products with exact floating-point equality. It failed at the last bit; inspection confirmed roundoff rather than a geometry error, and the assertion was changed to numerical tolerance. This case is retained as an example of independent verification.
+一项测试最初使用浮点数精确相等来比较代数上等价的叉积。测试在最后一个二进制位上失败；检查后确认这是舍入误差而非几何错误，因此将断言改为数值容差比较。该案例予以保留，作为独立验证的示例。
 
-## 5. Limitations and future improvements
+## 5. 局限与后续改进
 
-- GeoGebra 3D depends on an external service; a future offline 3D implementation would improve reproducibility without network access.
-- Finite Canvas viewports clip sufficiently distant branches, although symbolic results remain available.
-- The line-at-infinity strip is schematic and identifies opposite ends; it does not preserve distance.
-- Direct dragging needs a fuller keyboard/screen-reader alternative.
-- Boy's surface intentionally has self-intersections because it is an immersion, not an embedding, of `RP²`.
+- GeoGebra 3D 依赖外部服务；未来实现离线三维版本可在无网络条件下提高可复现性。
+- Canvas 视口范围有限，会裁剪距离过远的曲线分支，但符号计算结果仍然可用。
+- 无穷远直线区域为示意图，其相对两端视为同一点，但不保持距离。
+- 直接拖动操作还需要更完整的键盘与屏幕阅读器替代方案。
+- Boy 曲面有意保留自交，因为它是 `RP²` 的浸入，而不是嵌入。
 
-## 6. Sources and AI use declaration
+## 6. 资料来源与 AI 使用声明
 
-**Course sources.** Ye Fan, *Geometry I*: Surfaces and Equations (Lectures 5–9), Coordinate Transformations (Lectures 10–13), and Projective Geometry (Lectures 18–21), supplied by the project author. These notes informed the mathematical content and examples. They reference Chengye You's *Analytic Geometry*. The source PDFs are not redistributed.
+**课程资料。** 项目作者提供的 Ye Fan《Geometry I》：Surfaces and Equations（第 5–9 讲）、Coordinate Transformations（第 10–13 讲）和 Projective Geometry（第 18–21 讲）。这些讲义为数学内容和示例提供了依据，其中引用了 Chengye You 的《Analytic Geometry》。原始 PDF 不随项目再次分发。
 
-**Libraries and resources.** React, React Router, TypeScript, Vite and Tailwind CSS provide the application structure; GeoGebra provides external 3D applets; Three.js provides WebGL rendering; KaTeX renders formulas. Boy's surface uses Apéry's parametrization. GeoGebra's non-commercial terms apply. No credentials or API keys are included.
+**库与资源。** React、React Router、TypeScript、Vite 和 Tailwind CSS 提供应用结构；GeoGebra 提供外部三维小程序；Three.js 提供 WebGL 渲染；KaTeX 渲染公式。Boy 曲面采用 Apéry 参数化。GeoGebra 的非商业使用条款适用。项目中不包含凭据或 API 密钥。
 
-**AI participation.** QoderCN assisted with task decomposition, implementation, debugging, tests, screenshots, documentation and deployment. The project author selected the topic and two-track scope, supplied the lecture PDFs, required English website content, reviewed intermediate behavior and remains responsible for explaining the result.
+**AI 参与情况。** QoderCN 协助完成任务拆分、实现、调试、测试、截图、文档编写和部署。项目作者选择了主题及两个课程方向，提供课程 PDF，要求网站内容使用英文，检查中间版本的运行表现，并仍负责解释最终成果。
 
-**Author verification.** Mathematical formulas were checked against the notes, pure calculations were tested independently, all seven routes and core interactions were exercised in Chromium, screenshots were inspected, and production hosting was verified. Representative AI review cases include fixing an effect-cleanup navigation crash, fitting Boy's surface through its bounding box, and correcting the floating-point test described above.
-
-The full README in the repository contains the complete setup, design, test and source notes.
+**作者验证。** 数学公式已对照讲义检查，纯计算模块已独立测试，七个路由及核心交互均已在 Chromium 中执行，截图已逐一检查，生产环境托管也已验证。具有代表性的 AI 审查与修正案例包括：修复 effect 清理导致的导航崩溃、通过包围盒调整 Boy 曲面的显示范围，以及修正上述浮点数测试。
