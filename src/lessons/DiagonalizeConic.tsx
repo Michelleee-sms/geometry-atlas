@@ -154,6 +154,7 @@ export default function DiagonalizeConic() {
   return (
     <LessonLayout
       trackId="analytic"
+      lessonId="diagonalize-conic"
       title="Diagonalize a conic"
       tagline="A cross term is a coordinate problem, not a new curve. Rotate the axes of ax² + 2bxy + cy² = 1 until the xy term disappears, then read the conic directly from two eigenvalues."
       viz={

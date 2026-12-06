@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { EXERCISES } from '../data/exercises';
 import { tracks } from '../data/tracks';
+import ExerciseSet from './ExerciseSet';
 
 export default function LessonLayout({
   trackId,
+  lessonId,
   title,
   tagline,
   viz,
@@ -11,6 +14,7 @@ export default function LessonLayout({
   prompts,
 }: {
   trackId: string;
+  lessonId: keyof typeof EXERCISES;
   title: string;
   tagline: string;
   viz: ReactNode;
@@ -47,6 +51,7 @@ export default function LessonLayout({
           </div>
         </aside>
       </div>
+      <ExerciseSet exercises={EXERCISES[lessonId]} />
     </div>
   );
 }

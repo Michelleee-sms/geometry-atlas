@@ -157,6 +157,7 @@ export default function Quadrics() {
   return (
     <LessonLayout
       trackId="analytic"
+      lessonId="quadrics"
       title="Quadric surfaces"
       tagline="Explore six standard quadric surfaces through equations, parameters and plane sections. Change the semi-axes, slice with a horizontal plane, and watch conics appear."
       viz={

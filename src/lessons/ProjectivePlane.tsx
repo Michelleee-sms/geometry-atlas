@@ -64,6 +64,7 @@ export default function ProjectivePlane() {
   return (
     <LessonLayout
       trackId="projective"
+      lessonId="projective-plane"
       title="The projective plane"
       tagline="Build RP² from a sphere, a disk and a Möbius band, then orbit Boy's surface. The construction explains the line at infinity and non-orientability; the immersion shows why the whole surface must cross itself in 3-space."
       viz={

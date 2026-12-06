@@ -259,6 +259,7 @@ export default function CrossRatio() {
   return (
     <LessonLayout
       trackId="projective"
+      lessonId="cross-ratio"
       title="The cross-ratio"
       tagline="Project four points from a center S onto another line. Distances change, ratios of distances change — but one combination of four points survives every projection: the cross-ratio."
       viz={

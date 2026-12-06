@@ -21,6 +21,8 @@ for (const [route, title] of lessons) {
     await page.goto(`/#/lesson/${route}`);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(page.getByText('Try this', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('exercise-set')).toBeVisible();
+    await expect(page.getByTestId('exercise-set').locator('fieldset')).toHaveCount(2);
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
@@ -81,6 +83,18 @@ test('harmonic preset has cross-ratio minus one', async ({ page }) => {
   await page.goto('/#/lesson/cross-ratio');
   await page.getByRole('button', { name: 'Harmonic preset' }).click();
   await expect(page.getByText('-1.000000', { exact: true }).first()).toBeVisible();
+});
+
+test('exercises reveal answers and explain both incorrect and correct choices', async ({ page }) => {
+  await page.goto('/#/lesson/diagonalize-conic');
+  const exercise = page.getByTestId('exercise-eigenvalues');
+  await exercise.getByRole('radio', { name: 'B. 3 and 3' }).check();
+  await expect(page.getByTestId('answer-eigenvalues')).toContainText('The correct answer is A');
+  await expect(page.getByTestId('answer-eigenvalues')).toContainText('trace is 6');
+  await exercise.getByRole('radio', { name: 'A. 2 and 4' }).check();
+  await expect(page.getByTestId('answer-eigenvalues')).toContainText('Correct.');
+  await page.getByTestId('exercise-rotation-invariants').getByRole('radio', { name: 'B. The trace and determinant of its matrix' }).check();
+  await expect(page.getByTestId('answer-rotation-invariants')).toContainText('similarity transformation');
 });
 
 test('ruled quadrics expose both straight-line families', async ({ page }) => {

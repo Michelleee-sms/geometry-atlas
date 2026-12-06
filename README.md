@@ -5,13 +5,13 @@ Geometry Atlas is an interactive, English-language learning site for college mat
 - **Live demo:** https://michelleee-sms.github.io/geometry-atlas/
 - **Source:** https://github.com/Michelleee-sms/geometry-atlas
 - **Submission version:** `v1.0.0`
-- **Verification date:** 2026-12-01
+- **Verification date:** 2026-12-06
 
 ## 1. Background, users and goals
 
 Abstract geometry courses introduce quadrics, homogeneous coordinates and projective transformations before students have reliable visual intuition for them. Static figures show only one parameter choice, while a general-purpose CAS does not always explain which mathematical quantity a control changes.
 
-Geometry Atlas addresses that gap with small, focused scenes. The intended user is a student who has seen vectors, matrices and basic conics and wants to check or build intuition. Every lesson states the mathematical idea, provides a complete input-to-output interaction, and ends with questions that encourage prediction and verification.
+Geometry Atlas addresses that gap with small, focused scenes. The intended user is a student who has seen vectors, matrices and basic conics and wants to check or build intuition. Every lesson states the mathematical idea, provides a complete input-to-output interaction, and ends with two multiple-choice exercises that give the answer and explain the reasoning.
 
 ### Implemented lessons
 
@@ -34,6 +34,7 @@ A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone p
 - A central conic is stored as three coefficients `{ a, b, c }`, representing `ax² + 2bxy + cy² = 1`. This is equivalent to the symmetric matrix `[[a,b],[b,c]]` and avoids duplicated off-diagonal state.
 - Homogeneous points and lines use immutable three-tuples `[X,Y,Z]`. The same representation supports affine points, infinite points and line coefficients.
 - Lesson definitions are a typed registry in `src/data/tracks.ts`; React Router resolves a lesson ID and lazily loads its component.
+- Exercise content is a typed registry in `src/data/exercises.ts`, keyed by lesson ID. The shared `ExerciseSet` component stores selected option indices and derives feedback from each exercise's recorded answer and explanation.
 - Pure mathematical functions live in `src/lib`, separate from React and Canvas rendering. This makes the calculations directly testable.
 
 ### Algorithms
@@ -110,6 +111,7 @@ The static site is written to `dist/`. The live deployment uses the repository's
 3. Open **One conic, three affine views** and select all three buttons. The left conic stays fixed while the right chart and affine type change.
 4. In **Quadric surfaces**, select **Hyperboloid I** and **Show both ruling families**. Blue and rust straight segments lie on the curved surface; repeat on **Hyperbolic paraboloid**.
 5. In **The projective plane**, select **Build RP²** and step through **Sphere**, **Disk**, and **Möbius band**. Change the sliders to follow antipodal pairs and reversed edge identifications.
+6. At the end of any lesson, select an exercise option. The interface immediately reports whether it is correct and reveals the correct answer with a short explanation.
 
 ## 4. Tests and verified results
 
@@ -128,7 +130,7 @@ npx playwright install chromium   # first test run only
 npm run test:e2e
 ```
 
-**Actual result:** **14 browser tests passed**. They fresh-load all seven lessons, list and navigate all routes, exercise diagonalization, drag the homogeneous point, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Tests also fail on uncaught browser exceptions.
+**Actual result:** **15 browser tests passed**. They fresh-load all seven lessons and verify that each contains two exercises, list and navigate all routes, exercise diagonalization, drag the homogeneous point, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, check both incorrect and correct exercise feedback, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Tests also fail on uncaught browser exceptions.
 
 ### Screenshots
 
@@ -150,16 +152,16 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 | --- | --- |
 | TypeScript and Vite production build | Passed |
 | Unit tests | 19/19 passed |
-| Chromium interaction/navigation tests | 14/14 passed |
-| Screenshot review of home, enriched lessons, ruled quadrics and RP² construction | Passed after correcting chart clipping, label placement and narrow-screen captions |
+| Chromium interaction/navigation tests | 15/15 passed |
+| Screenshot review of home, enriched lessons, ruled quadrics, RP² construction and desktop/mobile exercises | Passed after correcting chart clipping, label placement, narrow-screen captions and accessible option spacing |
 | Uncaught exceptions in fresh-load route tests | None |
 
 ## 5. Project structure
 
 ```text
 src/
-├── components/       Shared lesson layout, controls, GeoGebra and Three.js wrappers
-├── data/tracks.ts    Typed track and lesson registry
+├── components/       Shared lesson layout, exercises, controls and rendering wrappers
+├── data/             Typed lesson and exercise registries
 ├── lessons/          Seven interactive lesson components
 ├── lib/              Pure conic and projective calculations
 └── pages/            Home, lesson resolver and sandbox

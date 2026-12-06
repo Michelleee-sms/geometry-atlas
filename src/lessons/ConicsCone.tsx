@@ -29,6 +29,7 @@ export default function ConicsCone() {
   return (
     <LessonLayout
       trackId="analytic"
+      lessonId="conics-cone"
       title="Conics from a cone"
       tagline="One picture unifies the conic sections: slice a double cone x² + y² = z² with the plane z = mx + d. The slope m alone decides which conic you get — and equals its eccentricity."
       viz={

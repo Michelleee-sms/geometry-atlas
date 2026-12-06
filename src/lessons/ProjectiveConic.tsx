@@ -161,6 +161,7 @@ export default function ProjectiveConic() {
   return (
     <LessonLayout
       trackId="projective"
+      lessonId="projective-conic"
       title="One conic, three affine views"
       tagline="Ellipse, parabola and hyperbola are not three different projective conics. Keep Y² = XZ fixed, choose which line will be called infinity, and watch its affine appearance change."
       viz={

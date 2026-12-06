@@ -155,6 +155,7 @@ export default function HomogeneousCoordinates() {
   return (
     <LessonLayout
       trackId="projective"
+      lessonId="homogeneous-coordinates"
       title="Homogeneous coordinates"
       tagline="Add one coordinate and stop distinguishing ordinary points from directions. Drag P, rescale its coordinates, and rotate two parallel lines to locate their common point on the line at infinity."
       viz={
