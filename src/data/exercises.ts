@@ -119,4 +119,68 @@ export const EXERCISES: Record<string, Exercise[]> = {
       explanation: 'The rule (0,t) ∼ (π,−t) reverses the edge direction. This half-twist creates the Möbius band and explains why RP² is non-orientable.',
     },
   ],
+  'hyperbolic-lines': [
+    {
+      id: 'orthogonal-geodesic',
+      question: 'When is a Euclidean circle of center z₀ and radius R a Poincaré-disk geodesic?',
+      options: ['When |z₀| = R', 'When |z₀|² = 1 + R²', 'When R = 1 for every center'],
+      answer: 1,
+      explanation: 'The circle must be orthogonal to the unit boundary, and orthogonality of the two circles is exactly |z₀|² = 1 + R².',
+    },
+    {
+      id: 'ultraparallel-angle',
+      question: 'For ℓ = {w : |w − 2| = √3}, what is the diameter at θ = 90° relative to ℓ?',
+      options: ['Intersecting inside the disk', 'Asymptotic at one ideal endpoint', 'Ultraparallel'],
+      answer: 2,
+      explanation: 'The limiting directions are 60° and 120°. At 90° there is no intersection even on the ideal boundary, so the lines are ultraparallel.',
+    },
+  ],
+  'hyperbolic-models': [
+    {
+      id: 'klein-geodesics',
+      question: 'What do hyperbolic geodesics look like in the Klein disk?',
+      options: ['Straight Euclidean chords', 'Only circles concentric with the boundary', 'Parabolas'],
+      answer: 0,
+      explanation: 'The Klein model represents every hyperbolic line as a straight chord. Unlike the Poincaré model, it is not conformal.',
+    },
+    {
+      id: 'cayley-zero',
+      question: 'Under C(z) = (z − i)/(z + i), where does the boundary point 0 go?',
+      options: ['1', '−1', 'i'],
+      answer: 1,
+      explanation: 'Direct substitution gives C(0) = (−i)/i = −1. The real boundary is sent to the unit circle.',
+    },
+  ],
+  'hyperbolic-distance': [
+    {
+      id: 'vertical-distance',
+      question: 'What is the hyperbolic distance between 0.5i and 2i in the upper half-plane?',
+      options: ['1.5', 'ln 2', 'ln 4'],
+      answer: 2,
+      explanation: 'On a vertical geodesic, d(ia,ib) = |ln(b/a)|. Here b/a = 4, so the distance is ln 4.',
+    },
+    {
+      id: 'circle-centers',
+      question: 'How does the Euclidean center of an upper-half-plane hyperbolic circle compare with its hyperbolic center?',
+      options: ['It has the same real part and a larger imaginary part', 'It is always exactly the same point', 'It always lies on the real axis'],
+      answer: 0,
+      explanation: 'For hyperbolic center a + ib, the Euclidean center is a + ib cosh R. Since cosh R > 1 for R > 0, it lies directly above.',
+    },
+  ],
+  'hyperbolic-isometries': [
+    {
+      id: 'parabolic-fixed-point',
+      question: 'What is the fixed-point signature of a nonidentity parabolic isometry?',
+      options: ['One interior fixed point', 'One ideal fixed point', 'Two ideal fixed points'],
+      answer: 1,
+      explanation: 'A parabolic map has exactly one ideal fixed point and is conjugate to z ↦ z + b with b ≠ 0.',
+    },
+    {
+      id: 'mobius-example',
+      question: 'Which statement describes f(z) = (3z + 1)/(z + 3)?',
+      options: ['Elliptic with fixed point i', 'Parabolic with fixed point ∞', 'Hyperbolic with fixed points ±1'],
+      answer: 2,
+      explanation: 'Solving f(z) = z gives z² = 1. The two ideal fixed points make f hyperbolic; conjugation gives w ↦ 2w.',
+    },
+  ],
 };

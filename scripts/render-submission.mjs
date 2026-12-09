@@ -4,7 +4,7 @@ import { marked } from 'marked';
 
 const source = await readFile('docs/submission.md', 'utf8');
 let content = await marked.parse(source);
-for (const name of ['home', 'diagonalize-conic', 'homogeneous-coordinates', 'projective-conic']) {
+for (const name of ['home', 'diagonalize-conic', 'homogeneous-coordinates', 'projective-conic', 'hyperbolic-lines', 'hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries']) {
   const image = await readFile(`docs/screenshots/${name}.png`);
   content = content.replaceAll(`src="screenshots/${name}.png"`, `src="data:image/png;base64,${image.toString('base64')}"`);
 }

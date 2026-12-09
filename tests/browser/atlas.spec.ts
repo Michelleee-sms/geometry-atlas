@@ -8,6 +8,10 @@ const lessons = [
   ['cross-ratio', 'The cross-ratio'],
   ['projective-conic', 'One conic, three affine views'],
   ['projective-plane', 'The projective plane'],
+  ['hyperbolic-lines', 'A world without the parallel postulate'],
+  ['hyperbolic-models', 'Three models, one hyperbolic plane'],
+  ['hyperbolic-distance', 'Distance, midpoints, and circles'],
+  ['hyperbolic-isometries', 'Elliptic, parabolic, hyperbolic'],
 ] as const;
 
 for (const [route, title] of lessons) {
@@ -28,11 +32,11 @@ for (const [route, title] of lessons) {
   });
 }
 
-test('home lists all seven lessons and supports client-side navigation', async ({ page }) => {
+test('home lists all eleven lessons and supports client-side navigation', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/');
-  await expect(page.getByText('Seven hands-on lessons across two geometries.')).toBeVisible();
+  await expect(page.getByText('Eleven hands-on lessons across three geometries.')).toBeVisible();
   for (const [, title] of lessons) {
     await expect(page.getByRole('link', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeVisible();
   }
@@ -125,12 +129,119 @@ test('projective plane construction identifies antipodes and twists the strip', 
   expect(pageErrors).toEqual([]);
 });
 
+test('hyperbolic diameter moves through all three line relations', async ({ page }) => {
+  await page.goto('/#/lesson/hyperbolic-lines');
+  await expect(page.getByTestId('line-relation')).toContainText('intersecting');
+  await page.getByRole('button', { name: 'Limiting · 60°' }).click();
+  await expect(page.getByTestId('line-relation')).toContainText('asymptotic');
+  await page.getByRole('button', { name: 'Ultraparallel · 90°' }).click();
+  await expect(page.getByTestId('line-relation')).toContainText('ultraparallel');
+});
+
+test('the same point converts among all three hyperbolic models', async ({ page }) => {
+  await page.goto('/#/lesson/hyperbolic-models');
+  await expect(page.getByTestId('poincare-point')).toContainText('(0.250, 0.350)');
+  await page.getByRole('button', { name: 'Klein disk', exact: true }).click();
+  await expect(page.getByTestId('klein-point')).toContainText('(0.422, 0.591)');
+  await page.getByRole('button', { name: 'Upper half-plane', exact: true }).click();
+  await expect(page.getByTestId('poincare-point')).toContainText('(0.250, 0.350)');
+  await page.getByRole('button', { name: 'Poincaré disk', exact: true }).click();
+  const canvas = page.locator('canvas');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Canvas has no bounding box');
+  const scale = Math.min(box.width * 0.4, box.height * 0.4);
+  const x = box.x + box.width / 2 + 0.25 * scale;
+  const y = box.y + box.height / 2 - 8 - 0.35 * scale;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 45, y - 25, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId('poincare-point')).not.toContainText('(0.250, 0.350)');
+});
+
+test('hyperbolic distance gives a geometric-mean midpoint and two circle centers', async ({ page }) => {
+  await page.goto('/#/lesson/hyperbolic-distance');
+  await expect(page.getByTestId('distance-value')).toContainText('1.3863');
+  await expect(page.getByTestId('midpoint-value')).toContainText('1.0000');
+  await page.getByRole('button', { name: 'Hyperbolic circle', exact: true }).click();
+  await expect(page.getByTestId('euclidean-center')).toContainText('1.1465');
+});
+
+test('isometry controls expose fixed points and translation length', async ({ page }) => {
+  await page.goto('/#/lesson/hyperbolic-isometries');
+  await expect(page.getByTestId('isometry-fixed')).toContainText('i only');
+  await page.getByRole('button', { name: 'Parabolic · translate' }).click();
+  await expect(page.getByTestId('isometry-fixed')).toContainText('∞ only');
+  await page.getByRole('button', { name: 'Hyperbolic · dilate' }).click();
+  await expect(page.getByTestId('isometry-fixed')).toContainText('0 and ∞');
+  await expect(page.getByTestId('translation-length')).toContainText('0.6931');
+});
+
+test('each hyperbolic lesson bundles video and a default Chinese subtitle track', async ({ page }) => {
+  for (const route of ['hyperbolic-lines', 'hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries']) {
+    await page.goto(`/#/lesson/${route}`);
+    const video = page.getByTestId(`video-${route}`);
+    await expect(video).toBeVisible();
+    await expect(video.locator('track[kind="subtitles"][srclang="zh-Hans"][default]')).toHaveCount(1);
+    await page.getByText('Read the bilingual transcript / 阅读双语字幕').click();
+    await expect(page.locator('details p').last()).toBeVisible();
+    const response = await page.request.get(`/videos/${route}.zh.vtt`);
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain('WEBVTT');
+    const videoResponse = await page.request.get(`/videos/${route}.mp4`);
+    expect(videoResponse.status()).toBe(200);
+    expect(videoResponse.headers()['content-type']).toContain('video/mp4');
+  }
+});
+
+test('narrated video plays and activates Chinese subtitle cues', async ({ page }) => {
+  await page.goto('/#/lesson/hyperbolic-lines');
+  const video = page.getByTestId('video-hyperbolic-lines');
+  await video.evaluate(async (element: HTMLVideoElement) => {
+    element.muted = true;
+    await element.play();
+  });
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.3);
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.textTracks[0].activeCues?.length ?? 0)).toBeGreaterThan(0);
+  expect(await video.evaluate((element: HTMLVideoElement) => element.textTracks[0].mode)).toBe('showing');
+  expect(await video.evaluate((element: HTMLVideoElement) => element.duration)).toBeGreaterThan(15);
+  await video.evaluate((element: HTMLVideoElement) => element.pause());
+});
+
+test('hyperbolic lessons fit a narrow mobile viewport', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['hyperbolic-lines', 'hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries']) {
+    await page.goto(`/#/lesson/${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const canvas = page.locator('canvas');
+    const canvasBox = await canvas.boundingBox();
+    if (!canvasBox) throw new Error('Canvas has no bounding box');
+    expect(canvasBox.x).toBeGreaterThanOrEqual(0);
+    expect(canvasBox.x + canvasBox.width).toBeLessThanOrEqual(391);
+    const video = page.getByTestId(`video-${route}`);
+    const videoBox = await video.boundingBox();
+    if (!videoBox) throw new Error('Video has no bounding box');
+    expect(videoBox.x).toBeGreaterThanOrEqual(0);
+    expect(videoBox.x + videoBox.width).toBeLessThanOrEqual(391);
+    await page.getByText('Read the bilingual transcript / 阅读双语字幕').click();
+    await expect(page.locator('details p').last()).toBeVisible();
+    await page.getByTestId('exercise-set').locator('input[type="radio"]').first().check();
+    await expect(page.getByTestId('exercise-set').locator('[data-testid^="answer-"]').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`${route}-mobile.png`), fullPage: true });
+  }
+});
+
 test('documentation screenshots @screenshots', async ({ page }) => {
   const shots = [
     ['/', 'home'],
     ['/#/lesson/diagonalize-conic', 'diagonalize-conic'],
     ['/#/lesson/homogeneous-coordinates', 'homogeneous-coordinates'],
     ['/#/lesson/projective-conic', 'projective-conic'],
+    ['/#/lesson/hyperbolic-lines', 'hyperbolic-lines'],
+    ['/#/lesson/hyperbolic-models', 'hyperbolic-models'],
+    ['/#/lesson/hyperbolic-distance', 'hyperbolic-distance'],
+    ['/#/lesson/hyperbolic-isometries', 'hyperbolic-isometries'],
   ] as const;
   for (const [route, name] of shots) {
     await page.goto(route);

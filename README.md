@@ -1,11 +1,11 @@
 # Geometry Atlas
 
-Geometry Atlas is an interactive, English-language learning site for college mathematics majors studying analytic and projective geometry. It turns equations and coordinate transformations into manipulable pictures rather than asking students to infer a shape only from symbols.
+Geometry Atlas is an interactive, English-language learning site for college mathematics majors studying analytic, projective and hyperbolic geometry. It turns equations and coordinate transformations into manipulable pictures rather than asking students to infer a shape only from symbols.
 
-- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/
+- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (the original public release; the hyperbolic branch is verified locally and not yet deployed)
 - **Source:** https://github.com/Michelleee-sms/geometry-atlas
-- **Submission version:** `v1.0.0`
-- **Verification date:** 2026-12-06
+- **Original submission version:** `v1.0.0` (seven lessons; the later hyperbolic branch does not rewrite this tag)
+- **Current verification date:** 2026-12-09
 
 ## 1. Background, users and goals
 
@@ -24,8 +24,12 @@ Geometry Atlas addresses that gap with small, focused scenes. The intended user 
 | Projective geometry | The cross-ratio | Drag four points and a projection center; compare cross-ratios before and after projection. |
 | Projective geometry | One conic, three affine views | Choose the line at infinity and obtain an ellipse, tangent parabola, or two-branched hyperbola from one projective conic. |
 | Projective geometry | The projective plane | Build RP² through interactive sphere, disk and Möbius-band models, then orbit a normalized WebGL rendering of Boy's surface and inspect its self-intersection. |
+| Hyperbolic geometry | A world without the parallel postulate | Rotate a diameter through a point in the Poincaré disk and distinguish intersecting, asymptotic and ultraparallel lines. |
+| Hyperbolic geometry | Three models, one hyperbolic plane | Drag one point among the Poincaré disk, Klein disk and upper half-plane while explicit conversion formulas update every coordinate readout and geodesic. |
+| Hyperbolic geometry | Distance, midpoints, and circles | Compare logarithmic distance with Euclidean distance, construct a geometric-mean midpoint, and separate a hyperbolic circle's two centers. |
+| Hyperbolic geometry | Elliptic, parabolic, hyperbolic | Classify standard Möbius isometries by fixed points and follow repeated forward and inverse orbits. |
 
-A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone preset.
+A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone preset. Every hyperbolic lesson includes a self-hosted 18–22 second MP4 with English narration, a default Simplified Chinese WebVTT subtitle track, a poster and an expandable bilingual transcript.
 
 ## 2. Course knowledge and core design
 
@@ -33,6 +37,7 @@ A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone p
 
 - A central conic is stored as three coefficients `{ a, b, c }`, representing `ax² + 2bxy + cy² = 1`. This is equivalent to the symmetric matrix `[[a,b],[b,c]]` and avoids duplicated off-diagonal state.
 - Homogeneous points and lines use immutable three-tuples `[X,Y,Z]`. The same representation supports affine points, infinite points and line coefficients.
+- Hyperbolic points use `{x,y}` complex-plane coordinates. Geodesics are tagged diameter/arc records, and shared pure functions handle model conversion, distance, circle centers and Möbius classification.
 - Lesson definitions are a typed registry in `src/data/tracks.ts`; React Router resolves a lesson ID and lazily loads its component.
 - Exercise content is a typed registry in `src/data/exercises.ts`, keyed by lesson ID. The shared `ExerciseSet` component stores selected option indices and derives feedback from each exercise's recorded answer and explanation.
 - Pure mathematical functions live in `src/lib`, separate from React and Canvas rendering. This makes the calculations directly testable.
@@ -69,6 +74,10 @@ before and after central or parallel projection.
 **Ruled quadrics.** The one-sheet hyperboloid uses `r±(t,θ) = (a(cosθ ∓ t sinθ), b(sinθ ± t cosθ), ct)`. Direct substitution gives `x²/a² + y²/b² - z²/c² = 1+t²-t² = 1`. For the saddle, `z = (x/a-y/b)(x/a+y/b)` gives two linear equations whenever either factor is fixed. GeoGebra draws finite segments of both families, with visibility synchronized to the selected surface and its current parameters.
 
 **Constructing the projective plane.** The interactive model follows `RP² = S²/(x∼−x)`. Choosing the upper hemisphere leaves only antipodal identifications on its equator; vertical projection produces a disk whose glued boundary is the line at infinity. Exterior affine points `[λcosθ:λsinθ:1]`, with `t=1/λ`, give a rectangle whose edge identification `(0,t)∼(π,−t)` is a Möbius band. Gluing a disk to its boundary produces the crosscap model of RP².
+
+**Hyperbolic models and distance.** Poincaré geodesics are diameters or circles satisfying `|z₀|² = 1 + R²`. The maps `P(z)=2z/(1+|z|²)` and `C(z)=(z-i)/(z+i)` convert the same point and geodesic to the Klein disk and from the upper half-plane to the Poincaré disk. Distances use `cosh d(z,w) = 1 + |z-w|²/(2 Im(z)Im(w))` in the upper half-plane. Consequently `d(ia,ib)=|ln(b/a)|`, the vertical midpoint has height `√(ab)`, and a hyperbolic circle centered at `a+ib` with radius `R` has Euclidean center `a+ib cosh R` and Euclidean radius `b sinh R`.
+
+**Hyperbolic isometries.** Orientation-preserving isometries are represented by real Möbius maps up to matrix sign, `PSL(2,R)`. The lesson implements the standard elliptic rotation about `i`, parabolic translation `z↦z+b`, and hyperbolic dilation `z↦λz`; their fixed-point signatures and translation length `|ln λ|` are derived and independently tested.
 
 ### Complexity and trade-offs
 
@@ -111,7 +120,10 @@ The static site is written to `dist/`. The live deployment uses the repository's
 3. Open **One conic, three affine views** and select all three buttons. The left conic stays fixed while the right chart and affine type change.
 4. In **Quadric surfaces**, select **Hyperboloid I** and **Show both ruling families**. Blue and rust straight segments lie on the curved surface; repeat on **Hyperbolic paraboloid**.
 5. In **The projective plane**, select **Build RP²** and step through **Sphere**, **Disk**, and **Möbius band**. Change the sliders to follow antipodal pairs and reversed edge identifications.
-6. At the end of any lesson, select an exercise option. The interface immediately reports whether it is correct and reveals the correct answer with a short explanation.
+6. In **A world without the parallel postulate**, compare the 0°, 60° and 90° presets. The relation changes from intersecting to asymptotic to ultraparallel.
+7. In **Three models, one hyperbolic plane**, drag P and switch models; in **Distance, midpoints, and circles**, verify `d(0.5i,2i)=ln 4` and midpoint height `1`; in **Elliptic, parabolic, hyperbolic**, compare all three fixed-point signatures.
+8. Play any hyperbolic video with **中文** subtitles enabled, or open its bilingual transcript. The videos and VTT files are served locally from `public/videos/`.
+9. At the end of any lesson, select an exercise option. The interface immediately reports whether it is correct and reveals the correct answer with a short explanation.
 
 ## 4. Tests and verified results
 
@@ -121,7 +133,7 @@ The static site is written to `dist/`. The live deployment uses the repository's
 npm test
 ```
 
-**Actual result:** 2 test files, **19 tests passed**. Coverage includes the worked eigenvalue example `[[3,1],[1,3]]`, cross-term elimination, trace/determinant preservation, all central-conic sign regimes, homogeneous scaling, ordinary and infinite line intersections, vertical parallels, and all three affine conic types.
+**Actual result:** 3 test files, **32 tests passed**. Coverage includes the worked eigenvalue example `[[3,1],[1,3]]`, cross-term elimination, trace/determinant preservation, all central-conic sign regimes, homogeneous scaling, ordinary and infinite line intersections, vertical parallels, all three affine conic types, orthogonal hyperbolic geodesics, exact limiting angles, model-conversion round trips, distance invariance, geometric-mean midpoints, circle centers, Möbius classification and fixed points.
 
 ### Browser tests
 
@@ -130,7 +142,7 @@ npx playwright install chromium   # first test run only
 npm run test:e2e
 ```
 
-**Actual result:** **15 browser tests passed**. They fresh-load all seven lessons and verify that each contains two exercises, list and navigate all routes, exercise diagonalization, drag the homogeneous point, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, check both incorrect and correct exercise feedback, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Tests also fail on uncaught browser exceptions.
+**Actual result:** **26 browser tests passed**. They fresh-load all eleven lessons and verify that each contains two exercises, list and navigate all routes, exercise diagonalization, drag points, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, check both incorrect and correct exercise feedback, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Hyperbolic tests cover all line relations, model conversion, distance/midpoint/circle readouts, isometry fixed points and translation length. Video tests verify every MP4 and VTT response, the default Chinese track, actual playback, duration and active subtitle cues. A 390-pixel mobile test checks all four new lessons for horizontal overflow, Canvas/video sizing, transcripts and exercise feedback. Tests also fail on uncaught browser exceptions.
 
 ### Screenshots
 
@@ -138,7 +150,7 @@ npm run test:e2e
 npm run screenshots
 ```
 
-This runs the same app in Chromium and regenerates the four images in `docs/screenshots/`.
+This runs the same app in Chromium and regenerates the eight images in `docs/screenshots/`: the home page, three original lesson views and all four hyperbolic lessons.
 
 ### Canvas submission PDF
 
@@ -151,9 +163,10 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 | Check | Result |
 | --- | --- |
 | TypeScript and Vite production build | Passed |
-| Unit tests | 19/19 passed |
-| Chromium interaction/navigation tests | 15/15 passed |
-| Screenshot review of home, enriched lessons, ruled quadrics, RP² construction and desktop/mobile exercises | Passed after correcting chart clipping, label placement, narrow-screen captions and accessible option spacing |
+| Unit tests | 32/32 passed |
+| Chromium interaction/navigation/mobile/video tests | 26/26 passed |
+| Screenshot review | Eight desktop pages and four 390-pixel hyperbolic pages checked; corrected readout stacking, line-label placement, caption overlap and video-control clearance |
+| Video and Chinese subtitle playback | Passed for actual MP4 playback and active `zh-Hans` cues |
 | Uncaught exceptions in fresh-load route tests | None |
 
 ## 5. Project structure
@@ -162,14 +175,16 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 src/
 ├── components/       Shared lesson layout, exercises, controls and rendering wrappers
 ├── data/             Typed lesson and exercise registries
-├── lessons/          Seven interactive lesson components
-├── lib/              Pure conic and projective calculations
+├── lessons/          Eleven interactive lesson components
+├── lib/              Pure conic, projective and hyperbolic calculations
 └── pages/            Home, lesson resolver and sandbox
+public/
+└── videos/           Four MP4s, posters and Simplified Chinese WebVTT tracks
 tests/
 ├── unit/             Vitest mathematical checks
-└── browser/          Playwright routes, interactions and screenshot capture
+└── browser/          Playwright routes, interactions, mobile/video checks and screenshots
 docs/
-├── screenshots/      Actual Chromium output
+├── screenshots/      Eight actual Chromium captures
 └── submission.md     Canvas main-document source
 ```
 
@@ -186,18 +201,19 @@ docs/
 
 ### Course and external resources
 
-- Ye Fan, *Geometry I* lecture notes supplied by the project author: **Surfaces and Equations, Lectures 5–9**; **Coordinate Transformations, Lectures 10–13**; **Projective Geometry, Lectures 18–21**. The notes reference Chengye You's *Analytic Geometry*. They informed the selection and mathematical presentation of diagonalization, ruled quadrics, homogeneous coordinates, cross-ratio, projective conics and the sphere/disk/Möbius-band models of RP². The PDFs are not redistributed in this repository.
+- Ye Fan, *Geometry I* lecture notes supplied by the project author: **Surfaces and Equations, Lectures 5–9**; **Coordinate Transformations, Lectures 10–13**; **Projective Geometry, Lectures 18–21**; and **Hyperbolic Geometry, Lectures 22–25**. The notes reference Chengye You's *Analytic Geometry*. They informed the mathematical presentation and examples across all three tracks. The PDFs are not redistributed in this repository.
 - GeoGebra (`deployggb.js`) provides external 3D applets; its non-commercial terms apply.
 - Three.js provides WebGL rendering and OrbitControls; Boy's surface uses Apéry's parametrization.
 - KaTeX renders mathematical notation. React, React Router, Vite and Tailwind CSS provide the application framework and styling.
+- The four video guides use locally generated Canvas animation, Microsoft Zira Desktop English narration through System.Speech, H.264/AAC encoding and original Simplified Chinese WebVTT captions. No third-party video embed or network caption dependency is required.
 - No account credentials, API keys or private configuration are included.
 
 ### AI collaboration
 
 - **Tool used:** QoderCN coding agent.
 - **AI participation:** requirement decomposition, initial and expanded React/TypeScript implementation, mathematical scene code, debugging, unit/browser test scaffolding, screenshot automation, documentation and deployment assistance.
-- **Project author's decisions and responsibilities:** selecting the educational need and two-track scope, supplying the three course PDFs, requiring English content, reviewing intermediate behavior, and taking responsibility for the final explanation and submission.
-- **Verification:** the generated math was checked against the supplied lecture notes; pure functions were tested independently; all routes and principal interactions were exercised in Chromium; actual screenshots were reviewed; and the production build and public deployment were checked.
+- **Project author's decisions and responsibilities:** selecting the educational need and three-track scope, supplying the four course PDFs, requiring English instruction and English videos with Chinese subtitles, reviewing intermediate behavior, and taking responsibility for the final explanation and submission.
+- **Verification:** the generated math was checked against the supplied lecture notes; pure functions were tested independently; all routes and principal interactions were exercised in Chromium; desktop/mobile screenshots were reviewed; and the production build was checked. The original public deployment was verified previously; the hyperbolic branch remains local until separately deployed.
 - **Representative collaboration cases:** (1) a navigation crash was traced to an effect implicitly returning `window.scrollTo`, then corrected and regression-tested; (2) a cropped Boy's surface was fixed by bounding-box centering and scaling rather than arbitrary camera changes; (3) a unit test initially used exact equality for equivalent cross products and was corrected to a documented floating-point tolerance after the failure was inspected.
 
 The project author should be able to explain the formulas, design trade-offs, test results and limitations above rather than treating AI output as unexamined original work.

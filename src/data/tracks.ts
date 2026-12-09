@@ -13,6 +13,7 @@ export type LessonDef = {
 export const tracks: Track[] = [
   { id: 'analytic', index: '01', name: 'Analytic geometry', blurb: 'Conics, quadrics and the algebra of coordinates.' },
   { id: 'projective', index: '02', name: 'Projective geometry', blurb: 'Points at infinity, and the invariant that ties them together.' },
+  { id: 'hyperbolic', index: '03', name: 'Hyperbolic geometry', blurb: 'Beyond the parallel postulate: models, distance, circles and isometries.' },
 ];
 
 export const lessons: LessonDef[] = [
@@ -71,5 +72,37 @@ export const lessons: LessonDef[] = [
     blurb: "RP² can't embed in ℝ³ — but Boy's surface immerses it.",
     engine: 'WebGL',
     Component: lazy(() => import('../lessons/ProjectivePlane')),
+  },
+  {
+    id: 'hyperbolic-lines',
+    track: 'hyperbolic',
+    title: 'A world without the parallel postulate',
+    blurb: 'Rotate lines in the Poincaré disk: intersecting, asymptotic, ultraparallel.',
+    engine: 'Canvas + video',
+    Component: lazy(() => import('../lessons/HyperbolicLines')),
+  },
+  {
+    id: 'hyperbolic-models',
+    track: 'hyperbolic',
+    title: 'Three models, one hyperbolic plane',
+    blurb: 'Move one point among the Poincaré disk, Klein disk and upper half-plane.',
+    engine: 'Canvas + video',
+    Component: lazy(() => import('../lessons/HyperbolicModels')),
+  },
+  {
+    id: 'hyperbolic-distance',
+    track: 'hyperbolic',
+    title: 'Distance, midpoints, and circles',
+    blurb: 'Logarithmic distance, geometric-mean midpoints and circles with two centers.',
+    engine: 'Canvas + video',
+    Component: lazy(() => import('../lessons/HyperbolicDistance')),
+  },
+  {
+    id: 'hyperbolic-isometries',
+    track: 'hyperbolic',
+    title: 'Elliptic, parabolic, hyperbolic',
+    blurb: 'Classify Möbius isometries by fixed points and follow their orbits.',
+    engine: 'Canvas + video',
+    Component: lazy(() => import('../lessons/HyperbolicIsometries')),
   },
 ];

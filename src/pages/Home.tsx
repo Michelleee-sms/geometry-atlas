@@ -16,9 +16,10 @@ export default function Home() {
             <span className="italic text-accent">made visible.</span>
           </h1>
           <p className="mt-6 max-w-xl text-[15px] leading-7 text-soft">
-            Seven hands-on lessons across two geometries. Slice cones and quadrics, rotate axes
+            Eleven hands-on lessons across three geometries. Slice cones and quadrics, rotate axes
             to diagonalize a conic, send parallel lines to a common point at infinity, test the
-            cross-ratio — and see why one projective conic has three familiar affine forms.
+            cross-ratio — then enter the hyperbolic plane and compare its models, distances and
+            isometries.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -40,7 +41,7 @@ export default function Home() {
 
       <section className="pb-16">
         <h2 className="mb-2 font-mono text-[11px] uppercase tracking-[0.22em] text-soft">
-          The two tracks
+          The three tracks
         </h2>
         {tracks.map((track) => {
           const trackLessons = lessons.filter((l) => l.track === track.id);
