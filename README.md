@@ -2,7 +2,7 @@
 
 Geometry Atlas is an interactive, English-language learning site for college mathematics majors studying analytic, projective and hyperbolic geometry. It turns equations and coordinate transformations into manipulable pictures rather than asking students to infer a shape only from symbols.
 
-- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (the original public release; the hyperbolic branch is verified locally and not yet deployed)
+- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (current three-track release, deployed 2026-12-09)
 - **Source:** https://github.com/Michelleee-sms/geometry-atlas
 - **Original submission version:** `v1.0.0` (seven lessons; the later hyperbolic branch does not rewrite this tag)
 - **Current verification date:** 2026-12-09
@@ -213,7 +213,7 @@ docs/
 - **Tool used:** QoderCN coding agent.
 - **AI participation:** requirement decomposition, initial and expanded React/TypeScript implementation, mathematical scene code, debugging, unit/browser test scaffolding, screenshot automation, documentation and deployment assistance.
 - **Project author's decisions and responsibilities:** selecting the educational need and three-track scope, supplying the four course PDFs, requiring English instruction and English videos with Chinese subtitles, reviewing intermediate behavior, and taking responsibility for the final explanation and submission.
-- **Verification:** the generated math was checked against the supplied lecture notes; pure functions were tested independently; all routes and principal interactions were exercised in Chromium; desktop/mobile screenshots were reviewed; and the production build was checked. The original public deployment was verified previously; the hyperbolic branch remains local until separately deployed.
+- **Verification:** the generated math was checked against the supplied lecture notes; pure functions were tested independently; all routes and principal interactions were exercised in Chromium; desktop/mobile screenshots were reviewed; and the production build and current public deployment were checked.
 - **Representative collaboration cases:** (1) a navigation crash was traced to an effect implicitly returning `window.scrollTo`, then corrected and regression-tested; (2) a cropped Boy's surface was fixed by bounding-box centering and scaling rather than arbitrary camera changes; (3) a unit test initially used exact equality for equivalent cross products and was corrected to a documented floating-point tolerance after the failure was inspected.
 
 The project author should be able to explain the formulas, design trade-offs, test results and limitations above rather than treating AI output as unexamined original work.
