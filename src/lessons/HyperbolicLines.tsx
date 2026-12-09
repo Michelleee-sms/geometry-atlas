@@ -67,6 +67,7 @@ export default function HyperbolicLines() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      if (width < 2 || height < 2) return;
       cx = width / 2;
       cy = height / 2 - 4;
       radius = Math.min(width * 0.4, height * 0.42);

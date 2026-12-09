@@ -45,6 +45,10 @@ test('home lists all eleven lessons and supports client-side navigation', async 
   await expect(page.getByRole('heading', { level: 1, name: 'Diagonalize a conic' })).toBeVisible();
   await page.getByRole('link', { name: '← All tracks' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Abstract geometry,');
+  for (const [route, title] of lessons.slice(7)) {
+    await page.goto(`/#/lesson/${route}`);
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  }
   expect(pageErrors).toEqual([]);
 });
 
