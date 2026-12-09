@@ -2,7 +2,9 @@ import { useState } from 'react';
 import * as THREE from 'three';
 import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.js';
 import LessonLayout from '../components/LessonLayout';
+import VideoGuide from '../components/VideoGuide';
 import ProjectivePlaneModel, { type ConstructionStep } from '../components/ProjectivePlaneModel';
+import { VIDEO_GUIDES } from '../data/videoGuides';
 import ThreeScene from '../components/ThreeScene';
 import TeX from '../components/TeX';
 import { Segmented, Slider, Stat, VizPanel } from '../components/controls';
@@ -68,7 +70,8 @@ export default function ProjectivePlane() {
       title="The projective plane"
       tagline="Build RP² from a sphere, a disk and a Möbius band, then orbit Boy's surface. The construction explains the line at infinity and non-orientability; the immersion shows why the whole surface must cross itself in 3-space."
       viz={
-        <VizPanel
+        <>
+          <VizPanel
           controls={
             <div className="space-y-4">
               <Segmented
@@ -89,7 +92,7 @@ export default function ProjectivePlane() {
                     value={style}
                     onChange={setStyle}
                   />
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     <Stat label="Surface" value="RP² · Boy 1901" />
                     <Stat label="Orientable" value="No" tone="rust" />
                     <Stat label="Euler char. χ" value="1" tone="accent" />
@@ -128,12 +131,14 @@ export default function ProjectivePlane() {
             </div>
           }
         >
-          {mode === 'immerse' ? (
-            <ThreeScene key={style} build={build} height={480} cameraPosition={[4.4, 2.6, 5.6]} />
-          ) : (
-            <ProjectivePlaneModel step={step} angle={angle} t={t} />
-          )}
-        </VizPanel>
+            {mode === 'immerse' ? (
+              <ThreeScene key={style} build={build} height={480} cameraPosition={[4.4, 2.6, 5.6]} />
+            ) : (
+              <ProjectivePlaneModel step={step} angle={angle} t={t} />
+            )}
+          </VizPanel>
+          <VideoGuide guide={VIDEO_GUIDES['projective-plane']} />
+        </>
       }
       theory={
         <>

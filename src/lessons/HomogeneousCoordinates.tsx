@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import LessonLayout from '../components/LessonLayout';
+import VideoGuide from '../components/VideoGuide';
 import TeX from '../components/TeX';
+import { VIDEO_GUIDES } from '../data/videoGuides';
 import { Slider, Stat, VizPanel } from '../components/controls';
 import { parallelLinesAtInfinity } from '../lib/projective';
 
@@ -159,7 +161,8 @@ export default function HomogeneousCoordinates() {
       title="Homogeneous coordinates"
       tagline="Add one coordinate and stop distinguishing ordinary points from directions. Drag P, rescale its coordinates, and rotate two parallel lines to locate their common point on the line at infinity."
       viz={
-        <VizPanel
+        <>
+          <VizPanel
           controls={
             <div className="space-y-4">
               <div className="flex flex-wrap gap-4">
@@ -167,7 +170,7 @@ export default function HomogeneousCoordinates() {
                 <Slider label="Line separation" value={separation} min={0.8} max={3.2} step={0.1} onChange={setSeparation} format={(v) => v.toFixed(1)} />
                 <Slider label="Coordinate scale λ" value={lambda} min={0.4} max={2.5} step={0.1} onChange={setLambda} format={(v) => v.toFixed(1)} />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <Stat testId="same-point" label="Same point P" value={`[${coord(point.x)} : ${coord(point.y)} : 1]`} />
                 <Stat label="Rescaled representative" value={`[${coord(lambda * point.x)} : ${coord(lambda * point.y)} : ${coord(lambda)}]`} tone="accent" />
                 <Stat testId="infinity-point" label="Common point at infinity" value={`[${coord(infinity[0])} : ${coord(infinity[1])} : 0]`} tone="rust" />
@@ -175,8 +178,10 @@ export default function HomogeneousCoordinates() {
             </div>
           }
         >
-          <canvas ref={canvasRef} className="block h-[450px] w-full touch-none bg-white" />
-        </VizPanel>
+            <canvas ref={canvasRef} className="block h-[450px] w-full touch-none bg-white" />
+          </VizPanel>
+          <VideoGuide guide={VIDEO_GUIDES['homogeneous-coordinates']} />
+        </>
       }
       theory={
         <>

@@ -5,13 +5,24 @@ const lessons = [
   ['conics-cone', 'Conics from a cone'],
   ['diagonalize-conic', 'Diagonalize a conic'],
   ['homogeneous-coordinates', 'Homogeneous coordinates'],
+  ['projective-plane', 'The projective plane'],
   ['cross-ratio', 'The cross-ratio'],
   ['projective-conic', 'One conic, three affine views'],
-  ['projective-plane', 'The projective plane'],
-  ['hyperbolic-lines', 'A world without the parallel postulate'],
   ['hyperbolic-models', 'Three models, one hyperbolic plane'],
   ['hyperbolic-distance', 'Distance, midpoints, and circles'],
   ['hyperbolic-isometries', 'Elliptic, parabolic, hyperbolic'],
+  ['hyperbolic-lines', 'A world without the parallel postulate'],
+] as const;
+
+const videoRoutes = [
+  'homogeneous-coordinates',
+  'projective-plane',
+  'cross-ratio',
+  'projective-conic',
+  'hyperbolic-models',
+  'hyperbolic-distance',
+  'hyperbolic-isometries',
+  'hyperbolic-lines',
 ] as const;
 
 for (const [route, title] of lessons) {
@@ -32,20 +43,32 @@ for (const [route, title] of lessons) {
   });
 }
 
-test('home lists all eleven lessons and supports client-side navigation', async ({ page }) => {
+test('home lists ten core lessons in order plus the optional hyperbolic foundation', async ({ page }) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto('/');
-  await expect(page.getByText('Eleven hands-on lessons across three geometries.')).toBeVisible();
-  for (const [, title] of lessons) {
-    await expect(page.getByRole('link', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeVisible();
+  await expect(page.getByText(/Ten core lessons and one optional foundation/)).toBeVisible();
+  for (const [route] of lessons) {
+    await expect(page.locator(`a[href="#/lesson/${route}"]`).last()).toBeVisible();
   }
+  const projective = page.getByTestId('track-projective').getByTestId('core-lessons').getByRole('link');
+  await expect(projective).toHaveCount(4);
+  for (const [index, route] of ['homogeneous-coordinates', 'projective-plane', 'cross-ratio', 'projective-conic'].entries()) {
+    await expect(projective.nth(index)).toHaveAttribute('href', `#/lesson/${route}`);
+  }
+  const hyperbolic = page.getByTestId('track-hyperbolic');
+  const hyperbolicCore = hyperbolic.getByTestId('core-lessons').getByRole('link');
+  await expect(hyperbolicCore).toHaveCount(3);
+  for (const [index, route] of ['hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries'].entries()) {
+    await expect(hyperbolicCore.nth(index)).toHaveAttribute('href', `#/lesson/${route}`);
+  }
+  await expect(hyperbolic.getByText('Optional foundation', { exact: false })).toBeVisible();
   await page.getByRole('link', { name: /Diagonalize a conic Rotate axes/ }).click();
   await expect(page).toHaveURL(/diagonalize-conic/);
   await expect(page.getByRole('heading', { level: 1, name: 'Diagonalize a conic' })).toBeVisible();
   await page.getByRole('link', { name: '← All tracks' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Abstract geometry,');
-  for (const [route, title] of lessons.slice(7)) {
+  for (const [route, title] of lessons.filter(([route]) => route.startsWith('hyperbolic'))) {
     await page.goto(`/#/lesson/${route}`);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   }
@@ -181,8 +204,8 @@ test('isometry controls expose fixed points and translation length', async ({ pa
   await expect(page.getByTestId('translation-length')).toContainText('0.6931');
 });
 
-test('each hyperbolic lesson bundles video and a default Chinese subtitle track', async ({ page }) => {
-  for (const route of ['hyperbolic-lines', 'hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries']) {
+test('all eight video lessons bundle MP4 media and default Chinese subtitles', async ({ page }) => {
+  for (const route of videoRoutes) {
     await page.goto(`/#/lesson/${route}`);
     const video = page.getByTestId(`video-${route}`);
     await expect(video).toBeVisible();
@@ -198,23 +221,26 @@ test('each hyperbolic lesson bundles video and a default Chinese subtitle track'
   }
 });
 
-test('narrated video plays and activates Chinese subtitle cues', async ({ page }) => {
-  await page.goto('/#/lesson/hyperbolic-lines');
-  const video = page.getByTestId('video-hyperbolic-lines');
-  await video.evaluate(async (element: HTMLVideoElement) => {
-    element.muted = true;
-    await element.play();
-  });
-  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.3);
-  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.textTracks[0].activeCues?.length ?? 0)).toBeGreaterThan(0);
-  expect(await video.evaluate((element: HTMLVideoElement) => element.textTracks[0].mode)).toBe('showing');
-  expect(await video.evaluate((element: HTMLVideoElement) => element.duration)).toBeGreaterThan(15);
-  await video.evaluate((element: HTMLVideoElement) => element.pause());
+test('all narrations play for 2–3 minutes and activate Chinese subtitle cues', async ({ page }) => {
+  for (const route of videoRoutes) {
+    await page.goto(`/#/lesson/${route}`);
+    const video = page.getByTestId(`video-${route}`);
+    await video.evaluate(async (element: HTMLVideoElement) => {
+      element.muted = true;
+      await element.play();
+    });
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(0.3);
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.textTracks[0].activeCues?.length ?? 0)).toBeGreaterThan(0);
+    expect(await video.evaluate((element: HTMLVideoElement) => element.textTracks[0].mode)).toBe('showing');
+    expect(await video.evaluate((element: HTMLVideoElement) => element.duration)).toBeGreaterThanOrEqual(120);
+    expect(await video.evaluate((element: HTMLVideoElement) => element.duration)).toBeLessThanOrEqual(180);
+    await video.evaluate((element: HTMLVideoElement) => element.pause());
+  }
 });
 
-test('hyperbolic lessons fit a narrow mobile viewport', async ({ page }, testInfo) => {
+test('all video lessons fit a narrow mobile viewport', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ['hyperbolic-lines', 'hyperbolic-models', 'hyperbolic-distance', 'hyperbolic-isometries']) {
+  for (const route of videoRoutes) {
     await page.goto(`/#/lesson/${route}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const canvas = page.locator('canvas');
@@ -241,6 +267,8 @@ test('documentation screenshots @screenshots', async ({ page }) => {
     ['/', 'home'],
     ['/#/lesson/diagonalize-conic', 'diagonalize-conic'],
     ['/#/lesson/homogeneous-coordinates', 'homogeneous-coordinates'],
+    ['/#/lesson/projective-plane', 'projective-plane'],
+    ['/#/lesson/cross-ratio', 'cross-ratio'],
     ['/#/lesson/projective-conic', 'projective-conic'],
     ['/#/lesson/hyperbolic-lines', 'hyperbolic-lines'],
     ['/#/lesson/hyperbolic-models', 'hyperbolic-models'],

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import LessonLayout from '../components/LessonLayout';
+import VideoGuide from '../components/VideoGuide';
 import TeX from '../components/TeX';
+import { VIDEO_GUIDES } from '../data/videoGuides';
 import { Segmented, Stat, VizPanel } from '../components/controls';
 import { affineTypeFromIntersections } from '../lib/projective';
 
@@ -165,7 +167,8 @@ export default function ProjectiveConic() {
       title="One conic, three affine views"
       tagline="Ellipse, parabola and hyperbola are not three different projective conics. Keep Y² = XZ fixed, choose which line will be called infinity, and watch its affine appearance change."
       viz={
-        <VizPanel
+        <>
+          <VizPanel
           controls={
             <div className="space-y-4">
               <Segmented
@@ -177,7 +180,7 @@ export default function ProjectiveConic() {
                 value={view}
                 onChange={setView}
               />
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <Stat label="Line sent to infinity" value={current.line} tone="rust" />
                 <Stat label="Real intersection count" value={`${current.intersections}${current.intersections === 1 ? ' (double)' : ''}`} />
                 <Stat testId="affine-type" label="Affine type" value={affineTypeFromIntersections(current.intersections)} tone="accent" />
@@ -188,15 +191,17 @@ export default function ProjectiveConic() {
             </div>
           }
         >
-          <canvas ref={canvasRef} className="block h-[430px] w-full bg-white" />
-        </VizPanel>
+            <canvas ref={canvasRef} className="block h-[430px] w-full bg-white" />
+          </VizPanel>
+          <VideoGuide guide={VIDEO_GUIDES['projective-conic']} />
+        </>
       }
       theory={
         <>
           <p>
             A projective conic is <TeX>{'X^TAX=0'}</TeX> for a symmetric matrix A, with coordinates and
-            matrices defined up to nonzero scale. Over the reals there is only one non-degenerate
-            projective conic class: projective changes of coordinates can turn a circle into the fixed
+            matrices defined up to nonzero scale. Among real projective conics with real points, there is only one non-degenerate
+            projective class: projective changes of coordinates can turn a circle into the fixed
             conic <TeX>{'Y^2=XZ'}</TeX> used here.
           </p>
           <h3>Affine type is a choice</h3>

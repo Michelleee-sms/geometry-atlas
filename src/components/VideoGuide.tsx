@@ -6,7 +6,7 @@ export default function VideoGuide({ guide }: { guide: VideoGuideData }) {
     <section className="mt-5 overflow-hidden rounded-xl border border-line bg-card" aria-label={`${guide.title} video`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4">
         <h2 className="font-display text-xl">{guide.title}</h2>
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-rust">Short video · English audio · 中文字幕</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-rust">2–3 min video · English audio · 中文字幕</p>
       </div>
       <video
         className="mt-3 block aspect-video w-full bg-deep"

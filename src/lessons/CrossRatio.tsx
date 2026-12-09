@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import LessonLayout from '../components/LessonLayout';
+import VideoGuide from '../components/VideoGuide';
 import TeX from '../components/TeX';
+import { VIDEO_GUIDES } from '../data/videoGuides';
 import { Segmented, Stat, VizPanel } from '../components/controls';
 
 type Vec = { x: number; y: number };
@@ -263,7 +265,8 @@ export default function CrossRatio() {
       title="The cross-ratio"
       tagline="Project four points from a center S onto another line. Distances change, ratios of distances change — but one combination of four points survives every projection: the cross-ratio."
       viz={
-        <VizPanel
+        <>
+          <VizPanel
           controls={
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3">
@@ -282,7 +285,7 @@ export default function CrossRatio() {
                   Reset
                 </button>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <Stat label="(A,B;C,D) on line 1" value={Number.isFinite(readout.cr1) ? readout.cr1.toFixed(6) : '—'} />
                 <Stat label="(A′,B′;C′,D′) on line 2" value={Number.isFinite(readout.cr2) ? readout.cr2.toFixed(6) : '—'} tone="accent" />
                 <Stat label="Difference" value={readout.valid ? Math.abs(readout.cr1 - readout.cr2).toExponential(1) : '—'} tone="rust" />
@@ -290,8 +293,10 @@ export default function CrossRatio() {
             </div>
           }
         >
-          <canvas ref={canvasRef} className="block h-[440px] w-full touch-none bg-white" />
-        </VizPanel>
+            <canvas ref={canvasRef} className="block h-[440px] w-full touch-none bg-white" />
+          </VizPanel>
+          <VideoGuide guide={VIDEO_GUIDES['cross-ratio']} />
+        </>
       }
       theory={
         <>

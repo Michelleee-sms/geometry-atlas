@@ -2,9 +2,9 @@
 
 Geometry Atlas is an interactive, English-language learning site for college mathematics majors studying analytic, projective and hyperbolic geometry. It turns equations and coordinate transformations into manipulable pictures rather than asking students to infer a shape only from symbols.
 
-- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (current three-track release, deployed 2026-12-09)
+- **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (deployed three-track release)
 - **Source:** https://github.com/Michelleee-sms/geometry-atlas
-- **Original submission version:** `v1.0.0` (seven lessons; the later hyperbolic branch does not rewrite this tag)
+- **Original submission version:** `v1.0.0` (seven lessons; later expansions do not rewrite this tag)
 - **Current verification date:** 2026-12-09
 
 ## 1. Background, users and goals
@@ -20,16 +20,16 @@ Geometry Atlas addresses that gap with small, focused scenes. The intended user 
 | Analytic geometry | Quadric surfaces | Select six standard families, change semi-axes, show horizontal sections, and display both ruling families on the one-sheet hyperboloid and hyperbolic paraboloid in GeoGebra 3D. |
 | Analytic geometry | Conics from a cone | Change a slicing plane and observe ellipse/parabola/hyperbola transitions. |
 | Analytic geometry | Diagonalize a conic | Change `a, b, c`, rotate axes, and eliminate the cross term using the eigenvector angle. |
-| Projective geometry | Homogeneous coordinates | Drag a point, rescale its representative, and move the common infinite point of parallel lines. |
-| Projective geometry | The cross-ratio | Drag four points and a projection center; compare cross-ratios before and after projection. |
-| Projective geometry | One conic, three affine views | Choose the line at infinity and obtain an ellipse, tangent parabola, or two-branched hyperbola from one projective conic. |
-| Projective geometry | The projective plane | Build RP² through interactive sphere, disk and Möbius-band models, then orbit a normalized WebGL rendering of Boy's surface and inspect its self-intersection. |
-| Hyperbolic geometry | A world without the parallel postulate | Rotate a diameter through a point in the Poincaré disk and distinguish intersecting, asymptotic and ultraparallel lines. |
-| Hyperbolic geometry | Three models, one hyperbolic plane | Drag one point among the Poincaré disk, Klein disk and upper half-plane while explicit conversion formulas update every coordinate readout and geodesic. |
-| Hyperbolic geometry | Distance, midpoints, and circles | Compare logarithmic distance with Euclidean distance, construct a geometric-mean midpoint, and separate a hyperbolic circle's two centers. |
-| Hyperbolic geometry | Elliptic, parabolic, hyperbolic | Classify standard Möbius isometries by fixed points and follow repeated forward and inverse orbits. |
+| Projective geometry | 1. Homogeneous coordinates | Drag a point, rescale its representative, and move the common infinite point of parallel lines. |
+| Projective geometry | 2. The projective plane | Build RP² through interactive sphere, disk and Möbius-band models, then orbit a normalized WebGL rendering of Boy's surface and inspect its self-intersection. |
+| Projective geometry | 3. The cross-ratio | Drag four points and a projection center; compare cross-ratios before and after projection. |
+| Projective geometry | 4. One conic, three affine views | Choose the line at infinity and obtain an ellipse, tangent parabola, or two-branched hyperbola from one projective conic. |
+| Hyperbolic geometry | 1. Three models | Drag one point among the Poincaré disk, Klein disk and upper half-plane while explicit conversion formulas update every coordinate readout and geodesic. |
+| Hyperbolic geometry | 2. Distance, midpoints, and circles | Compare logarithmic distance with Euclidean distance, construct a geometric-mean midpoint, and separate a hyperbolic circle's two centers. |
+| Hyperbolic geometry | 3. Elliptic, parabolic, hyperbolic | Classify standard Möbius isometries by fixed points and follow repeated forward and inverse orbits. |
+| Optional hyperbolic foundation | A world without the parallel postulate | Rotate a diameter through a point in the Poincaré disk and distinguish intersecting, asymptotic and ultraparallel lines. This route remains available outside the three-item core menu. |
 
-A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone preset. Every hyperbolic lesson includes a self-hosted 18–22 second MP4 with English narration, a default Simplified Chinese WebVTT subtitle track, a poster and an expandable bilingual transcript.
+A GeoGebra 3D sandbox also supports free equations, a saddle preset and a cone preset. Eight lessons include a self-hosted **2–3 minute MP4** with English narration, a default Simplified Chinese WebVTT subtitle track, a poster and an expandable bilingual transcript: all four projective lessons, the three core hyperbolic lessons, and the optional foundation.
 
 ## 2. Course knowledge and core design
 
@@ -122,7 +122,7 @@ The static site is written to `dist/`. The live deployment uses the repository's
 5. In **The projective plane**, select **Build RP²** and step through **Sphere**, **Disk**, and **Möbius band**. Change the sliders to follow antipodal pairs and reversed edge identifications.
 6. In **A world without the parallel postulate**, compare the 0°, 60° and 90° presets. The relation changes from intersecting to asymptotic to ultraparallel.
 7. In **Three models, one hyperbolic plane**, drag P and switch models; in **Distance, midpoints, and circles**, verify `d(0.5i,2i)=ln 4` and midpoint height `1`; in **Elliptic, parabolic, hyperbolic**, compare all three fixed-point signatures.
-8. Play any hyperbolic video with **中文** subtitles enabled, or open its bilingual transcript. The videos and VTT files are served locally from `public/videos/`.
+8. Play any of the eight projective or hyperbolic videos with **中文** subtitles enabled, or open its bilingual transcript. Each video is 2–3 minutes long, and the MP4 and VTT files are served locally from `public/videos/`.
 9. At the end of any lesson, select an exercise option. The interface immediately reports whether it is correct and reveals the correct answer with a short explanation.
 
 ## 4. Tests and verified results
@@ -142,7 +142,7 @@ npx playwright install chromium   # first test run only
 npm run test:e2e
 ```
 
-**Actual result:** **26 browser tests passed**. They fresh-load all eleven lessons and verify that each contains two exercises, list and navigate all routes, exercise diagonalization, drag points, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, check both incorrect and correct exercise feedback, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Hyperbolic tests cover all line relations, model conversion, distance/midpoint/circle readouts, isometry fixed points and translation length. Video tests verify every MP4 and VTT response, the default Chinese track, actual playback, duration and active subtitle cues. A 390-pixel mobile test checks all four new lessons for horizontal overflow, Canvas/video sizing, transcripts and exercise feedback. Tests also fail on uncaught browser exceptions.
+**Actual result:** **26 browser tests passed**. They fresh-load all eleven lessons and verify that each contains two exercises, check the numbered ten-lesson core menu and separate optional foundation, navigate all routes, exercise diagonalization, drag points, test vertical parallels, switch affine conic views, verify the harmonic cross-ratio preset, check both incorrect and correct exercise feedback, enable both ruling families on two quadrics, and step through all three projective-plane construction models. Hyperbolic tests cover all line relations, model conversion, distance/midpoint/circle readouts, isometry fixed points and translation length. Video tests verify all eight MP4 and VTT responses, default Chinese tracks, actual playback, 120–180 second durations and active subtitle cues. A 390-pixel mobile test checks all eight video lessons for horizontal overflow, Canvas/video sizing, transcripts and exercise feedback. Tests also fail on uncaught browser exceptions.
 
 ### Screenshots
 
@@ -150,7 +150,7 @@ npm run test:e2e
 npm run screenshots
 ```
 
-This runs the same app in Chromium and regenerates the eight images in `docs/screenshots/`: the home page, three original lesson views and all four hyperbolic lessons.
+This runs the same app in Chromium and regenerates the ten images in `docs/screenshots/`: the home page, all four projective lessons, Diagonalize a conic, and all four hyperbolic lessons.
 
 ### Canvas submission PDF
 
@@ -165,8 +165,8 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 | TypeScript and Vite production build | Passed |
 | Unit tests | 32/32 passed |
 | Chromium interaction/navigation/mobile/video tests | 26/26 passed |
-| Screenshot review | Eight desktop pages and four 390-pixel hyperbolic pages checked; corrected readout stacking, line-label placement, caption overlap and video-control clearance |
-| Video and Chinese subtitle playback | Passed for actual MP4 playback and active `zh-Hans` cues |
+| Screenshot review | Ten desktop pages and eight 390-pixel video pages checked; corrected menu truncation, readout stacking, poster overlap and video-control clearance |
+| Video and Chinese subtitle playback | Passed for all eight MP4s: 129–143 seconds, actual playback and active `zh-Hans` cues |
 | Uncaught exceptions in fresh-load route tests | None |
 
 ## 5. Project structure
@@ -179,12 +179,12 @@ src/
 ├── lib/              Pure conic, projective and hyperbolic calculations
 └── pages/            Home, lesson resolver and sandbox
 public/
-└── videos/           Four MP4s, posters and Simplified Chinese WebVTT tracks
+└── videos/           Eight MP4s, posters and Simplified Chinese WebVTT tracks
 tests/
 ├── unit/             Vitest mathematical checks
 └── browser/          Playwright routes, interactions, mobile/video checks and screenshots
 docs/
-├── screenshots/      Eight actual Chromium captures
+├── screenshots/      Ten actual Chromium captures
 └── submission.md     Canvas main-document source
 ```
 
@@ -205,7 +205,7 @@ docs/
 - GeoGebra (`deployggb.js`) provides external 3D applets; its non-commercial terms apply.
 - Three.js provides WebGL rendering and OrbitControls; Boy's surface uses Apéry's parametrization.
 - KaTeX renders mathematical notation. React, React Router, Vite and Tailwind CSS provide the application framework and styling.
-- The four video guides use locally generated Canvas animation, Microsoft Zira Desktop English narration through System.Speech, H.264/AAC encoding and original Simplified Chinese WebVTT captions. No third-party video embed or network caption dependency is required.
+- The eight video guides use locally generated Canvas animation, Microsoft Zira Desktop English narration through System.Speech, H.264/AAC encoding and original Simplified Chinese WebVTT captions. Each is 2–3 minutes long; no third-party video embed or network caption dependency is required.
 - No account credentials, API keys or private configuration are included.
 
 ### AI collaboration

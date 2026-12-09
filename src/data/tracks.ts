@@ -7,6 +7,7 @@ export type LessonDef = {
   title: string;
   blurb: string;
   engine: string;
+  showInMenu?: boolean;
   Component: LazyExoticComponent<ComponentType>;
 };
 
@@ -46,46 +47,38 @@ export const lessons: LessonDef[] = [
     track: 'projective',
     title: 'Homogeneous coordinates',
     blurb: 'One coordinate system for ordinary points and points at infinity.',
-    engine: 'Canvas',
+    engine: 'Canvas + video',
     Component: lazy(() => import('../lessons/HomogeneousCoordinates')),
+  },
+  {
+    id: 'projective-plane',
+    track: 'projective',
+    title: 'The projective plane',
+    blurb: 'Glue antipodal points, discover the line at infinity, and explore Boy’s surface.',
+    engine: 'Canvas + WebGL + video',
+    Component: lazy(() => import('../lessons/ProjectivePlane')),
   },
   {
     id: 'cross-ratio',
     track: 'projective',
     title: 'The cross-ratio',
-    blurb: 'Four points, one number — invariant under projection.',
-    engine: 'Canvas',
+    blurb: 'Project four collinear points and watch one directed ratio stay unchanged.',
+    engine: 'Canvas + video',
     Component: lazy(() => import('../lessons/CrossRatio')),
   },
   {
     id: 'projective-conic',
     track: 'projective',
     title: 'One conic, three affine views',
-    blurb: 'Choose infinity: one projective conic becomes three affine types.',
-    engine: 'Canvas',
-    Component: lazy(() => import('../lessons/ProjectiveConic')),
-  },
-  {
-    id: 'projective-plane',
-    track: 'projective',
-    title: 'The projective plane',
-    blurb: "RP² can't embed in ℝ³ — but Boy's surface immerses it.",
-    engine: 'WebGL',
-    Component: lazy(() => import('../lessons/ProjectivePlane')),
-  },
-  {
-    id: 'hyperbolic-lines',
-    track: 'hyperbolic',
-    title: 'A world without the parallel postulate',
-    blurb: 'Rotate lines in the Poincaré disk: intersecting, asymptotic, ultraparallel.',
+    blurb: 'Choose the line at infinity to obtain an ellipse, parabola, or hyperbola.',
     engine: 'Canvas + video',
-    Component: lazy(() => import('../lessons/HyperbolicLines')),
+    Component: lazy(() => import('../lessons/ProjectiveConic')),
   },
   {
     id: 'hyperbolic-models',
     track: 'hyperbolic',
-    title: 'Three models, one hyperbolic plane',
-    blurb: 'Move one point among the Poincaré disk, Klein disk and upper half-plane.',
+    title: 'Three models',
+    blurb: 'Connect the Poincaré disk, Klein disk, and upper half-plane with explicit maps.',
     engine: 'Canvas + video',
     Component: lazy(() => import('../lessons/HyperbolicModels')),
   },
@@ -93,7 +86,7 @@ export const lessons: LessonDef[] = [
     id: 'hyperbolic-distance',
     track: 'hyperbolic',
     title: 'Distance, midpoints, and circles',
-    blurb: 'Logarithmic distance, geometric-mean midpoints and circles with two centers.',
+    blurb: 'Measure logarithmic distance, find midpoints, and compare two circle centers.',
     engine: 'Canvas + video',
     Component: lazy(() => import('../lessons/HyperbolicDistance')),
   },
@@ -104,5 +97,14 @@ export const lessons: LessonDef[] = [
     blurb: 'Classify Möbius isometries by fixed points and follow their orbits.',
     engine: 'Canvas + video',
     Component: lazy(() => import('../lessons/HyperbolicIsometries')),
+  },
+  {
+    id: 'hyperbolic-lines',
+    track: 'hyperbolic',
+    title: 'A world without the parallel postulate',
+    blurb: 'Rotate lines in the Poincaré disk: intersecting, asymptotic, ultraparallel.',
+    engine: 'Canvas + video',
+    showInMenu: false,
+    Component: lazy(() => import('../lessons/HyperbolicLines')),
   },
 ];
