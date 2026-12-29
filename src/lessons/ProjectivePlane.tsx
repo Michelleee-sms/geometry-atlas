@@ -5,17 +5,13 @@ import LessonLayout from '../components/LessonLayout';
 import VideoGuide from '../components/VideoGuide';
 import ProjectivePlaneModel, { type ConstructionStep } from '../components/ProjectivePlaneModel';
 import { VIDEO_GUIDES } from '../data/videoGuides';
+import { boySurfacePoint } from '../lib/boy';
 import ThreeScene from '../components/ThreeScene';
 import TeX from '../components/TeX';
 import { Segmented, Slider, Stat, VizPanel } from '../components/controls';
 
 function boy(u: number, v: number, target: THREE.Vector3) {
-  const U = u * Math.PI;
-  const V = v * Math.PI;
-  const K = Math.cos(U) / (Math.SQRT2 - Math.cos(2 * U) * Math.sin(3 * V));
-  const x = K * (Math.cos(U) * Math.cos(2 * V) + Math.SQRT2 * Math.sin(U) * Math.cos(V));
-  const y = K * (Math.cos(U) * Math.sin(2 * V) - Math.SQRT2 * Math.sin(U) * Math.sin(V));
-  const z = 3 * K * Math.cos(U);
+  const [x, y, z] = boySurfacePoint(u * Math.PI, v * Math.PI);
   target.set(x, z - 1.5, y).multiplyScalar(1.1);
 }
 

@@ -3,7 +3,7 @@ import GeoGebraApplet from '../components/GeoGebraApplet';
 import LessonLayout from '../components/LessonLayout';
 import TeX from '../components/TeX';
 import { Segmented, Slider, Toggle, VizPanel } from '../components/controls';
-import type { GGBApi } from '../lib/ggb';
+import { ggbNumber, type GGBApi } from '../lib/ggb';
 
 type Family = 'ellipsoid' | 'hyper1' | 'hyper2' | 'paraboloid' | 'saddle' | 'cone';
 
@@ -115,7 +115,7 @@ export default function Quadrics() {
         const cos = Math.cos(theta);
         const sin = Math.sin(theta);
         const name = `hr${sign * 8 + i}`;
-        api.evalCommand(`${name} = Curve(a*(${cos} + (${-direction * sin})*t), b*(${sin} + (${direction * cos})*t), c*t, t, -1.35, 1.35)`);
+        api.evalCommand(`${name} = Curve(a*(${ggbNumber(cos)} + (${ggbNumber(-direction * sin)})*t), b*(${ggbNumber(sin)} + (${ggbNumber(direction * cos)})*t), c*t, t, -1.35, 1.35)`);
         api.setColor(name, sign === 0 ? 59 : 196, sign === 0 ? 78 : 98, sign === 0 ? 216 : 45);
         api.setLineThickness(name, 4);
       }

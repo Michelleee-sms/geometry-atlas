@@ -29,6 +29,15 @@ declare global {
   }
 }
 
+/**
+ * Formats a number for a GeoGebra command. JavaScript prints tiny values as "6.1e-17",
+ * which GeoGebra parses as 6.1·e − 17 (e being Euler's number), so always use plain decimals.
+ */
+export function ggbNumber(value: number): string {
+  const text = value.toFixed(12).replace(/\.?0+$/, '');
+  return text === '-0' ? '0' : text;
+}
+
 let loaderPromise: Promise<void> | null = null;
 
 export function loadGeoGebra(): Promise<void> {
