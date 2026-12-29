@@ -5,7 +5,7 @@ Geometry Atlas is an interactive, English-language learning site for college mat
 - **Live demo:** https://michelleee-sms.github.io/geometry-atlas/ (deployed three-track release)
 - **Source:** https://github.com/Michelleee-sms/geometry-atlas
 - **Original submission version:** `v1.0.0` (seven lessons; later expansions do not rewrite this tag)
-- **Current verification date:** 2026-12-09
+- **Current verification date:** 2026-12-29
 
 ## 1. Background, users and goals
 
@@ -132,7 +132,7 @@ The static site is written to `dist/`. The live deployment uses the repository's
 npm test
 ```
 
-**Actual result:** 3 test files, **32 tests passed**. Coverage includes the worked eigenvalue example `[[3,1],[1,3]]`, cross-term elimination, trace/determinant preservation, all central-conic sign regimes, homogeneous scaling, ordinary and infinite line intersections, vertical parallels, all three affine conic types, orthogonal hyperbolic geodesics, exact limiting angles, model-conversion round trips, distance invariance, geometric-mean midpoints, circle centers, Möbius classification and fixed points.
+**Actual result:** 4 test files, **49 tests passed**. Coverage includes the worked eigenvalue example `[[3,1],[1,3]]`, cross-term elimination, trace/determinant preservation, all central-conic sign regimes, cone-section classification and hyperbola sampling extents, homogeneous scaling, ordinary and infinite line intersections, vertical parallels, all three affine conic types, Boy-surface antipodal identification, seam continuity and threefold symmetry, GeoGebra-safe number formatting, orthogonal hyperbolic geodesics, origin and rounded limiting-angle edge cases, model-conversion round trips, distance invariance, geometric-mean midpoints, circle centers, Möbius classification and fixed points.
 
 ### Browser tests
 
@@ -162,8 +162,9 @@ This renders `docs/submission.md` and its actual screenshots to `docs/Geometry-A
 | Check | Result |
 | --- | --- |
 | TypeScript and Vite production build | Passed |
-| Unit tests | 32/32 passed |
-| Chromium interaction/navigation/mobile/video tests | 26/26 passed |
+| Unit tests | 49/49 passed in four files |
+| Chromium interaction/navigation/mobile/video tests | 26/26 functional tests passed |
+| Documentation screenshot generation | 1/1 Playwright screenshot test passed; ten images regenerated |
 | Screenshot review | Ten desktop pages and eight 390-pixel video pages checked; corrected menu truncation, readout stacking, poster overlap and video-control clearance |
 | Video and Chinese subtitle playback | Passed for all eight MP4s: 129–143 seconds, actual playback and active `zh-Hans` cues |
 | Uncaught exceptions in fresh-load route tests | None |
@@ -203,6 +204,7 @@ docs/
 - Ye Fan, *Geometry I* lecture notes supplied by the project author: **Surfaces and Equations, Lectures 5–9**; **Coordinate Transformations, Lectures 10–13**; **Projective Geometry, Lectures 18–21**; and **Hyperbolic Geometry, Lectures 22–25**. The notes reference Chengye You's *Analytic Geometry*. They informed the mathematical presentation and examples across all three tracks. The PDFs are not redistributed in this repository.
 - GeoGebra (`deployggb.js`) provides external 3D applets; its non-commercial terms apply.
 - Three.js provides WebGL rendering and OrbitControls; Boy's surface uses Apéry's parametrization.
+- GMyhf authored pull requests #1–#3, with Claude Code assistance declared in the PR descriptions. The reviewed and merged contributions corrected Boy's surface and GeoGebra ruling serialization, hyperbolic geodesic/orbit edge cases and explanations, cone-slider synchronization, conic classification and hyperbola extents, and the inline fallback when WebGL is unavailable.
 - KaTeX renders mathematical notation. React, React Router, Vite and Tailwind CSS provide the application framework and styling.
 - The eight video guides use locally generated Canvas animation, Microsoft Zira Desktop English narration through System.Speech, H.264/AAC encoding and original Simplified Chinese WebVTT captions. Each is 2–3 minutes long; no third-party video embed or network caption dependency is required.
 - No account credentials, API keys or private configuration are included.
