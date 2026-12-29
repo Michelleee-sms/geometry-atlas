@@ -44,6 +44,9 @@ export default function HyperbolicModels() {
     let height = 0;
     let scale = 0;
     let dragging = false;
+    // Visible half-width and height of the upper half-plane, in half-plane units.
+    let viewX = 3.3;
+    let viewY = 3.2;
 
     const activePoint = () => {
       if (modelRef.current === 'klein') return poincareToKlein(pointRef.current);
@@ -91,8 +94,15 @@ export default function HyperbolicModels() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      if (width < 2 || height < 2) return;
+      if (modelRef.current === 'half-plane' && !dragging) {
+        // Points near the ideal point 1 of the disk are far away here: zoom out to keep P reachable.
+        const p = diskToHalfPlane(pointRef.current);
+        viewX = Math.max(3.3, Math.abs(p.x) * 1.1);
+        viewY = Math.max(3.2, p.y * 1.1);
+      }
       scale = modelRef.current === 'half-plane'
-        ? Math.min(width / 6.6, (height - 90) / 3.2)
+        ? Math.min(width / (2 * viewX), (height - 90) / viewY)
         : Math.min(width * 0.4, height * 0.4);
 
       const p = pointRef.current;
@@ -100,8 +110,10 @@ export default function HyperbolicModels() {
         ? point(FIXED_Q.x, FIXED_Q.y + 0.05)
         : FIXED_Q;
       const geodesic = poincareGeodesic(p, qForLine);
-      const full = sampleGeodesic(geodesic);
-      const segment = sampleSegment(geodesic, p, qForLine);
+      // The Cayley map spreads samples near 1 far apart, so the half-plane needs a finer polyline.
+      const steps = modelRef.current === 'half-plane' ? 2000 : 80;
+      const full = sampleGeodesic(geodesic, steps);
+      const segment = sampleSegment(geodesic, p, qForLine, steps);
       const map = (value: Point) => {
         if (modelRef.current === 'klein') return poincareToKlein(value);
         if (modelRef.current === 'half-plane') return diskToHalfPlane(value);
@@ -196,7 +208,7 @@ export default function HyperbolicModels() {
       if (!dragging) return;
       const raw = fromPx(pointerPosition(event));
       if (modelRef.current === 'half-plane') {
-        const p = point(Math.max(-3, Math.min(3, raw.x)), Math.max(0.18, Math.min(3.2, raw.y)));
+        const p = point(Math.max(-viewX / 1.1, Math.min(viewX / 1.1, raw.x)), Math.max(0.18, Math.min(viewY, raw.y)));
         pointRef.current = halfPlaneToDisk(p);
       } else {
         const length = Math.hypot(raw.x, raw.y);
@@ -207,7 +219,9 @@ export default function HyperbolicModels() {
       draw();
     };
     const onUp = () => {
+      if (!dragging) return;
       dragging = false;
+      draw();
     };
     const redraw = () => draw();
 

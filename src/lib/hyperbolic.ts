@@ -16,7 +16,11 @@ const normalizeAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(a
 
 export function poincareGeodesic(p: Point, q: Point): Geodesic {
   const cross = p.x * q.y - p.y * q.x;
-  if (Math.abs(cross) < 1e-9) return { kind: 'diameter', angle: Math.atan2(p.y, p.x) };
+  if (Math.abs(cross) < 1e-9) {
+    // Either point may be the origin, which has no direction of its own.
+    const direction = norm(p) > norm(q) ? p : q;
+    return { kind: 'diameter', angle: Math.atan2(direction.y, direction.x) };
+  }
   const r1 = (1 + dot(p, p)) / 2;
   const r2 = (1 + dot(q, q)) / 2;
   const center = point((r1 * q.y - r2 * p.y) / cross, (p.x * r2 - q.x * r1) / cross);
@@ -69,6 +73,10 @@ function sampleArc(geodesic: Extract<Geodesic, { kind: 'arc' }>, p: Point, q: Po
   });
 }
 
+// Tangency is a double root. Rounding noise of 1e-14 in the discriminant would otherwise grow
+// to 1e-7 under the square root and push the ideal intersection point off the boundary.
+const rootOrZero = (value: number) => (value < 1e-9 ? 0 : Math.sqrt(value));
+
 function intersections(geodesic1: Geodesic, geodesic2: Geodesic): Point[] {
   if (geodesic1.kind === 'diameter' && geodesic2.kind === 'diameter') {
     const cross = Math.sin(geodesic2.angle - geodesic1.angle);
@@ -81,7 +89,7 @@ function intersections(geodesic1: Geodesic, geodesic2: Geodesic): Point[] {
     const projection = dot(u, arc.center);
     const discriminant = projection * projection - 1;
     if (discriminant < -1e-9) return [];
-    const root = Math.sqrt(Math.max(0, discriminant));
+    const root = rootOrZero(discriminant);
     return [projection + root, projection - root].map((t) => point(t * u.x, t * u.y));
   }
   const c1 = geodesic1.center;
@@ -91,7 +99,7 @@ function intersections(geodesic1: Geodesic, geodesic2: Geodesic): Point[] {
   const a = (geodesic1.radius ** 2 - geodesic2.radius ** 2 + d * d) / (2 * d);
   const h2 = geodesic1.radius ** 2 - a * a;
   if (h2 < -1e-9) return [];
-  const h = Math.sqrt(Math.max(0, h2));
+  const h = rootOrZero(h2);
   const ux = (c2.x - c1.x) / d;
   const uy = (c2.y - c1.y) / d;
   const base = point(c1.x + a * ux, c1.y + a * uy);

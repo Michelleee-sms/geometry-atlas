@@ -4,11 +4,14 @@ import TeX from '../components/TeX';
 import VideoGuide from '../components/VideoGuide';
 import { Segmented, Slider, Stat, VizPanel } from '../components/controls';
 import { VIDEO_GUIDES } from '../data/videoGuides';
-import { applyStandardIsometry, point, type IsometryType, type Point } from '../lib/hyperbolic';
+import { applyStandardIsometry, halfPlaneDistance, hyperbolicCircle, point, type IsometryType, type Point } from '../lib/hyperbolic';
 
 type Parameters = Record<IsometryType, number>;
 const INITIAL: Parameters = { elliptic: Math.PI / 2, parabolic: 1, hyperbolic: 2 };
 const BASE = point(0.8, 1.1);
+const FIXED_I = point(0, 1);
+// Every elliptic orbit of BASE lies on this hyperbolic circle, whatever the angle.
+const ORBIT_CIRCLE = hyperbolicCircle(FIXED_I, halfPlaneDistance(FIXED_I, BASE));
 
 function orbit(type: IsometryType, parameter: number): Point[] {
   const points: Point[] = [];
@@ -84,10 +87,16 @@ export default function HyperbolicIsometries() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      if (width < 2 || height < 2) return;
       const currentType = typeRef.current;
       const currentParameter = parametersRef.current[currentType];
       const points = orbit(currentType, currentParameter);
-      const allPoints = currentType === 'elliptic' ? [...points, point(0, 1)] : [...points, point(0, 0.1)];
+      const allPoints = currentType === 'elliptic'
+        ? [-1, 1].map((sign) => point(
+            ORBIT_CIRCLE.euclideanCenter.x + sign * ORBIT_CIRCLE.euclideanRadius,
+            ORBIT_CIRCLE.euclideanCenter.y + ORBIT_CIRCLE.euclideanRadius,
+          ))
+        : [...points, point(0, 0.1)];
       const minX = Math.min(...allPoints.map((p) => p.x));
       const maxX = Math.max(...allPoints.map((p) => p.x));
       const maxY = Math.max(...allPoints.map((p) => p.y));
@@ -126,11 +135,16 @@ export default function HyperbolicIsometries() {
       ctx.strokeStyle = '#3b4ed8';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      points.forEach((p, index) => {
-        const q = toPx(p);
-        if (index === 0) ctx.moveTo(q.x, q.y);
-        else ctx.lineTo(q.x, q.y);
-      });
+      if (currentType === 'elliptic') {
+        const center = toPx(ORBIT_CIRCLE.euclideanCenter);
+        ctx.arc(center.x, center.y, ORBIT_CIRCLE.euclideanRadius * scale, 0, Math.PI * 2);
+      } else {
+        points.forEach((p, index) => {
+          const q = toPx(p);
+          if (index === 0) ctx.moveTo(q.x, q.y);
+          else ctx.lineTo(q.x, q.y);
+        });
+      }
       ctx.stroke();
       points.forEach((p, index) => drawPoint(p, index === 3 ? '#3b4ed8' : '#7b88e8', index === 3 ? 7 : 4.5, index === 3));
       label('P', BASE, '#3b4ed8');
@@ -150,7 +164,7 @@ export default function HyperbolicIsometries() {
         ctx.font = '11px "IBM Plex Mono", monospace';
         const caption = currentType === 'elliptic'
           ? 'Orbit: a hyperbolic circle around the fixed point i'
-          : 'Orbit: a geodesic through the two ideal fixed points';
+          : 'Dashed: invariant geodesic (axis) · blue: orbit at constant distance from it';
         ctx.fillText(caption, 16, 26);
       }
     };
@@ -235,7 +249,7 @@ export default function HyperbolicIsometries() {
         'In elliptic mode, change θ. The fixed point i stays still while the other orbit points move around it.',
         'In parabolic mode, follow P, f(P), and f³(P). Their Euclidean height never changes.',
         'In hyperbolic mode, compare λ = 2 with λ = 2.5 and watch |ln λ| control the spacing.',
-        'Relate the three orbit shapes to the fixed-point count: interior circle, horizontal flow, and geodesic translation.',
+        'Relate the three orbit shapes to the fixed-point count: circle around an interior point, horizontal horocycle, and a curve equidistant from the axis. Only points on the dashed axis itself move along a geodesic.',
       ]}
     />
   );

@@ -38,6 +38,23 @@ describe('Poincaré disk geodesics', () => {
     expect(poincareGeodesic(point(-0.4, -0.2), point(0.6, 0.3))).toMatchObject({ kind: 'diameter' });
   });
 
+  it('passes through both points when either one is the origin', () => {
+    const q = point(-0.55, -0.2);
+    for (const geodesic of [poincareGeodesic(point(0, 0), q), poincareGeodesic(q, point(0, 0))]) {
+      expect(geodesic.kind).toBe('diameter');
+      if (geodesic.kind !== 'diameter') return;
+      expect(Math.cos(geodesic.angle) * q.y - Math.sin(geodesic.angle) * q.x).toBeCloseTo(0, 12);
+    }
+  });
+
+  it('keeps limiting angles asymptotic after the range input rounds them', () => {
+    const arc = { kind: 'arc', center: point(2, 0), radius: Math.sqrt(3) } as const;
+    // Value reported by the browser for the 120° slider stop.
+    expect(classifyGeodesics(arc, { kind: 'diameter', angle: 2.0943951023932 })).toBe('asymptotic');
+    expect(classifyGeodesics(arc, { kind: 'diameter', angle: (59.99 * Math.PI) / 180 })).toBe('intersecting');
+    expect(classifyGeodesics(arc, { kind: 'diameter', angle: (60.01 * Math.PI) / 180 })).toBe('ultraparallel');
+  });
+
   it('reproduces the handout’s limiting angles of 60 and 120 degrees', () => {
     const arc = { kind: 'arc', center: point(2, 0), radius: Math.sqrt(3) } as const;
     expect(classifyGeodesics(arc, { kind: 'diameter', angle: 0 })).toBe('intersecting');

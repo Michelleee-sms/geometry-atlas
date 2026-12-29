@@ -68,6 +68,7 @@ export default function HyperbolicDistance() {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      if (width < 2 || height < 2) return;
       const s = sceneRef.current;
       const c = hyperbolicCircle(point(s.centerX, s.centerY), s.radius);
       const circleTop = c.euclideanCenter.y + c.euclideanRadius;
