@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { classifyCentralConic, diagonalizeSymmetric2, rotateCentralConic } from '../../src/lib/conic';
+import {
+  classifyCentralConic,
+  classifyConeSection,
+  diagonalizeSymmetric2,
+  hyperbolaParameterLimit,
+  rotateCentralConic,
+} from '../../src/lib/conic';
 
 describe('symmetric 2×2 diagonalization', () => {
   it('matches the worked matrix with eigenvalues 4 and 2', () => {
@@ -38,5 +44,27 @@ describe('central conic classification', () => {
     [0, 0, 'empty'],
   ] as const)('classifies λ₁=%s and λ₂=%s as %s', (lambda1, lambda2, kind) => {
     expect(classifyCentralConic(lambda1, lambda2)).toBe(kind);
+  });
+});
+
+describe('cone sections', () => {
+  it.each([
+    [0, 'Ellipse'],
+    [0.995, 'Ellipse'],
+    [-0.995, 'Ellipse'],
+    [1, 'Parabola'],
+    [-1, 'Parabola'],
+    [1.005, 'Hyperbola'],
+    [-2.5, 'Hyperbola'],
+  ] as const)('classifies slope m=%s as %s', (m, type) => {
+    expect(classifyConeSection(m)).toBe(type);
+  });
+});
+
+describe('hyperbola sampling', () => {
+  it.each([[3, -2], [0.05, -2], [3, -0.05], [1, -1]])('reaches past the visible extent for λ=(%s, %s)', (l1, l2) => {
+    const t = hyperbolaParameterLimit(l1, l2, 8);
+    const reach = Math.hypot(Math.cosh(t) / Math.sqrt(Math.abs(l1)), Math.sinh(t) / Math.sqrt(Math.abs(l2)));
+    expect(reach).toBeGreaterThanOrEqual(8);
   });
 });

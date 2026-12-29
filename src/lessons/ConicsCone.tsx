@@ -3,6 +3,7 @@ import GeoGebraApplet from '../components/GeoGebraApplet';
 import LessonLayout from '../components/LessonLayout';
 import TeX from '../components/TeX';
 import { Slider, Stat, VizPanel } from '../components/controls';
+import { classifyConeSection } from '../lib/conic';
 import type { GGBApi } from '../lib/ggb';
 
 export default function ConicsCone() {
@@ -10,9 +11,13 @@ export default function ConicsCone() {
   const [m, setM] = useState(0.5);
   const [d, setD] = useState(1.5);
 
+  // GeoGebra loads asynchronously; the sliders may already have moved by the time setup runs.
+  const paramsRef = useRef({ m, d });
+  paramsRef.current = { m, d };
+
   const setup = (api: GGBApi) => {
-    api.evalCommand('m = 0.5');
-    api.evalCommand('d = 1.5');
+    api.evalCommand(`m = ${paramsRef.current.m}`);
+    api.evalCommand(`d = ${paramsRef.current.d}`);
     api.evalCommand('cone: x^2 + y^2 = z^2');
     api.setColor('cone', 150, 160, 180);
     api.evalCommand('cut: z = m*x + d');
@@ -23,7 +28,7 @@ export default function ConicsCone() {
   };
 
   const absM = Math.abs(m);
-  const type = absM < 0.995 ? 'Ellipse' : absM > 1.005 ? 'Hyperbola' : 'Parabola';
+  const type = classifyConeSection(m);
   const tone = type === 'Parabola' ? 'rust' : 'accent';
 
   return (

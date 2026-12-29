@@ -32,3 +32,20 @@ export function classifyCentralConic(lambda1: number, lambda2: number, epsilon =
   if (lambda1 * lambda2 < 0) return 'hyperbola';
   return 'empty';
 }
+
+export type ConeSectionType = 'Ellipse' | 'Parabola' | 'Hyperbola';
+
+/** Section of x² + y² = z² by z = mx + d with d ≠ 0; |m| is its eccentricity. */
+export function classifyConeSection(m: number, epsilon = 1e-9): ConeSectionType {
+  const eccentricity = Math.abs(m);
+  if (Math.abs(eccentricity - 1) < epsilon) return 'Parabola';
+  return eccentricity < 1 ? 'Ellipse' : 'Hyperbola';
+}
+
+/**
+ * Largest |t| needed so that a branch (cosh t/√|λ₁|, sinh t/√|λ₂|), or the same with the roles
+ * swapped, runs past `extent` in at least one coordinate instead of stopping inside the picture.
+ */
+export function hyperbolaParameterLimit(lambda1: number, lambda2: number, extent: number): number {
+  return Math.asinh(extent * Math.sqrt(Math.max(Math.abs(lambda1), Math.abs(lambda2))));
+}

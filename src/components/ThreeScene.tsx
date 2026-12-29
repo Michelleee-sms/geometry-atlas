@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -16,10 +16,18 @@ export default function ThreeScene({
   const hostRef = useRef<HTMLDivElement>(null);
   const buildRef = useRef(build);
   buildRef.current = build;
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      // An uncaught error here would unmount the whole page, not just this scene.
+      setUnavailable(true);
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     host.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
@@ -77,5 +85,12 @@ export default function ThreeScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  if (unavailable) {
+    return (
+      <div className="flex w-full items-center justify-center rounded-b-xl bg-white px-8 text-center text-sm text-soft" style={{ height }}>
+        This 3D scene needs WebGL, which is unavailable or disabled in this browser.
+      </div>
+    );
+  }
   return <div ref={hostRef} className="w-full touch-none rounded-b-xl bg-white" style={{ height }} />;
 }

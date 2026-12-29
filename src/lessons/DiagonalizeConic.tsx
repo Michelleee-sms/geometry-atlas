@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import LessonLayout from '../components/LessonLayout';
 import TeX from '../components/TeX';
 import { Slider, Stat, VizPanel } from '../components/controls';
-import { classifyCentralConic, diagonalizeSymmetric2, rotateCentralConic } from '../lib/conic';
+import { classifyCentralConic, diagonalizeSymmetric2, hyperbolaParameterLimit, rotateCentralConic } from '../lib/conic';
 
 const KIND_LABELS = {
   ellipse: 'Ellipse',
@@ -86,9 +86,10 @@ export default function DiagonalizeConic() {
         });
         strokePath(points);
       } else if (kind === 'hyperbola') {
+        const limit = hyperbolaParameterLimit(eigen.lambda1, eigen.lambda2, Math.hypot(cw, ch) / (2 * scale));
         for (const sign of [-1, 1]) {
           const points = Array.from({ length: 181 }, (_, i) => {
-            const t = -1.25 + (i / 180) * 2.5;
+            const t = -limit + (i / 180) * 2 * limit;
             if (eigen.lambda1 > 0) {
               return fromPrincipal(
                 sign * Math.cosh(t) / Math.sqrt(eigen.lambda1),
@@ -117,7 +118,7 @@ export default function DiagonalizeConic() {
         ctx.fillStyle = '#8a93a3';
         ctx.font = '13px "IBM Plex Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('Positive eigenvalues are needed for a real central conic', cw / 2, ch / 2 - 12);
+        ctx.fillText('No real points: at least one eigenvalue must be positive', cw / 2, ch / 2 - 12);
         ctx.textAlign = 'start';
       }
 

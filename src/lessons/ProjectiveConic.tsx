@@ -143,7 +143,7 @@ export default function ProjectiveConic() {
       } else {
         for (const sign of [-1, 1]) {
           const points = Array.from({ length: 181 }, (_, i) => {
-            const t = -1.2 + i / 180 * 2.4;
+            const t = -2.1 + i / 180 * 4.2;
             return { u: 0.5 + sign * 0.5 * Math.cosh(t), v: 0.5 * Math.sinh(t) };
           });
           drawRightLine(points);
